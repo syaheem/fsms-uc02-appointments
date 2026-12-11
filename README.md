@@ -5,7 +5,7 @@ Interactive web prototype for **UC-02: Make & Manage Consultation Appointments**
 **Live App (GitHub Pages):** https://syaheem.github.io/fsms-uc02-appointments/
 
 ## Features Implemented
-- **Dual-Portal Switcher (Sidebar):** Switch live between **Supervisor** (`Dr. Azlin Binti Nordin`) and **Student** (`Aisyah Humaira`, `Muhammad Danish Hakim`, `Nurul Izzah`, `Amirul Syafiq`, `Tariq Ziad`) sharing one live `localStorage` state.
+- **Dual-Portal Switcher (Sidebar):** Switch live between **Supervisor** (`Dr. Azlin Binti Nordin`) and **Student** (`Aisyah Humaira binti Razak`) sharing one live `localStorage` state.
 - **Supervisor Portal:**
   - Filter & search booking requests (`APT-201`..), confirm pending consultations, reschedule (`A1`) or cancel with mandatory reason, mark confirmed appointments completed, and view audit history details.
   - Schedule direct appointments (`Basic Flow`) with overlap checks (`E2`), and publish / delete / simulate student bookings on open consultation slots (`A3`).

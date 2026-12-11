@@ -1,14 +1,10 @@
 /* FSMS UC-02: Make & Manage Consultation Appointments — Interactive Logic */
 (function () {
-  const STORAGE_KEY = "fsms_uc02_appointment_state_v1";
+  const STORAGE_KEY = "fsms_uc02_appointment_state_v2";
   const TODAY_STR = "2026-12-08";
 
   const STUDENTS = [
     { matric: "2314201", name: "Aisyah Humaira binti Razak", stage: "FYP 2", topic: "Smart IoT Campus Energy Monitoring System" },
-    { matric: "2315118", name: "Muhammad Danish Hakim bin Azman", stage: "FYP 2", topic: "AI-Based Mosque Crowd Density Estimation" },
-    { matric: "2316094", name: "Nurul Izzah binti Kamaluddin", stage: "FYP 1", topic: "Blockchain Academic Certificate Verification Portal" },
-    { matric: "2313872", name: "Amirul Syafiq bin Hisham", stage: "FYP 2", topic: "Semantic NLP Search Engine for Hadith Collections" },
-    { matric: "2411082", name: "Tariq Ziad bin Mansor", stage: "FYP 1", topic: "Automated Arabic Optical Character Recognition" },
   ];
 
   const INITIAL_APPOINTMENTS = [
@@ -30,46 +26,31 @@
     },
     {
       id: "APT-202",
-      matric: "2316094",
-      studentName: "Nurul Izzah binti Kamaluddin",
-      stage: "FYP 1",
+      matric: "2314201",
+      studentName: "Aisyah Humaira binti Razak",
+      stage: "FYP 2",
       date: "2026-12-10",
       startTime: "10:30",
       endTime: "11:00",
       mode: "Online",
       venue: "https://meet.iium.edu.my/kict-azlin-uc02",
-      milestone: "Chapter 2 — Literature Review & Problem Statement",
-      agenda: "Discuss blockchain certificate revocation threat-model matrix before resubmitting Week 6 log.",
+      milestone: "Chapter 3 — System Methodology & Design",
+      agenda: "Discuss Wi-Fi exponential backoff reconnect strategy for Node-3 sensor.",
       status: "Pending",
       history: ["07 Dec 2026, 04:20 PM — Consultation requested by student."],
     },
     {
       id: "APT-203",
-      matric: "2315118",
-      studentName: "Muhammad Danish Hakim bin Azman",
-      stage: "FYP 2",
-      date: "2026-12-11",
-      startTime: "11:00",
-      endTime: "11:30",
-      mode: "Physical",
-      venue: "KICT AI Lab 2",
-      milestone: "Chapter 4 — Experimental Results & Calibration",
-      agenda: "Evaluate YOLOv8 low-light CLAHE augmentation metrics for mosque courtyard dataset.",
-      status: "Pending",
-      history: ["08 Dec 2026, 08:05 AM — Consultation requested by student."],
-    },
-    {
-      id: "APT-204",
-      matric: "2313872",
-      studentName: "Amirul Syafiq bin Hisham",
+      matric: "2314201",
+      studentName: "Aisyah Humaira binti Razak",
       stage: "FYP 2",
       date: "2026-12-11",
       startTime: "15:30",
       endTime: "16:00",
       mode: "Online",
       venue: "https://meet.iium.edu.my/kict-azlin-uc02",
-      milestone: "Chapter 5 — Evaluation & Viva Preparation",
-      agenda: "Final check on Chapter 5 Retrieval Evaluation benchmarks and viva slide flow.",
+      milestone: "Chapter 4 — Experimental Results & Calibration",
+      agenda: "Final check on Chapter 4 experimental accuracy tables and chart formatting.",
       status: "Rescheduled",
       supervisorNote: "Rescheduled to 11 Dec due to KICT Kulliyyah meeting.",
       history: [
@@ -105,9 +86,9 @@
   ];
 
   const INITIAL_AUDIT = [
-    { message: "APT-203 request received from Muhammad Danish Hakim (2315118).", ts: "08 Dec 2026, 08:05 AM" },
-    { message: "APT-202 request received from Nurul Izzah (2316094).", ts: "07 Dec 2026, 04:20 PM" },
-    { message: "APT-204 rescheduled and notification dispatched to Amirul Syafiq.", ts: "07 Dec 2026, 09:30 AM" },
+    { message: "APT-202 request received from Aisyah Humaira binti Razak (2314201).", ts: "07 Dec 2026, 04:20 PM" },
+    { message: "APT-203 rescheduled and notification dispatched to Aisyah Humaira binti Razak.", ts: "07 Dec 2026, 09:30 AM" },
+    { message: "APT-201 confirmed for Aisyah Humaira binti Razak (2026-12-09, 14:30).", ts: "06 Dec 2026, 10:15 AM" },
   ];
 
   let state = loadState();
@@ -124,7 +105,7 @@
       appointments: JSON.parse(JSON.stringify(INITIAL_APPOINTMENTS)),
       slots: JSON.parse(JSON.stringify(INITIAL_SLOTS)),
       audit: JSON.parse(JSON.stringify(INITIAL_AUDIT)),
-      nextApptNum: 205,
+      nextApptNum: 204,
       nextSlotNum: 4,
     };
   }
@@ -262,7 +243,7 @@
     const isStu = currentRole === "student";
     document.getElementById("roleSupervisorBtn").classList.toggle("active", !isStu);
     document.getElementById("roleStudentBtn").classList.toggle("active", isStu);
-    document.getElementById("studentSwitcherWrap").classList.toggle("hidden", !isStu);
+    document.getElementById("studentSwitcherWrap").classList.toggle("hidden", !isStu || STUDENTS.length <= 1);
     document.getElementById("sidebarScopeCard").classList.toggle("hidden", isStu);
     document.getElementById("sidebarSupervisorCard").classList.toggle("hidden", !isStu);
     document.getElementById("supervisorWorkspace").classList.toggle("hidden", isStu);
