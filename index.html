@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FSMS · UC-02 Make &amp; Manage Consultation Appointments</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Persistent Dark Slate Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <div class="brand">
+          <div class="brand-mark">FS</div>
+          <div>
+            <div class="brand-title">FSMS Portal</div>
+            <div class="brand-sub" id="brandSub">KICT · Supervisor</div>
+          </div>
+        </div>
+
+        <div class="role-switcher" role="group" aria-label="Switch Portal Role">
+          <button type="button" class="role-btn active" id="roleSupervisorBtn" data-role="supervisor">Supervisor</button>
+          <button type="button" class="role-btn" id="roleStudentBtn" data-role="student">Student</button>
+        </div>
+
+        <div class="student-switcher hidden" id="studentSwitcherWrap">
+          <label for="activeStudentSelect">Viewing as Student</label>
+          <select id="activeStudentSelect" aria-label="Select Student Profile"></select>
+        </div>
+
+        <nav class="nav-list" aria-label="Module Navigation">
+          <button type="button" class="nav-item nav-locked" data-locked="UC-01: Supervisor Dashboard">
+            <span class="nav-left">
+              <span class="nav-dot"></span>
+              <span>Dashboard (UC-01)</span>
+            </span>
+            <span class="lock-tag">Locked</span>
+          </button>
+
+          <button type="button" class="nav-item nav-active" id="navAppointments">
+            <span class="nav-left">
+              <span class="nav-dot"></span>
+              <span id="navActiveLabel">Make Appointments (UC-02)</span>
+            </span>
+            <span class="count-pill" id="pendingBadge">0</span>
+          </button>
+
+          <button type="button" class="nav-item nav-locked" data-locked="UC-03: Update Project Standing">
+            <span class="nav-left">
+              <span class="nav-dot"></span>
+              <span>Project Standing (UC-03)</span>
+            </span>
+            <span class="lock-tag">Locked</span>
+          </button>
+
+          <button type="button" class="nav-item nav-locked" data-locked="UC-04: Review Student Progress Log">
+            <span class="nav-left">
+              <span class="nav-dot"></span>
+              <span>Progress Logs (UC-04)</span>
+            </span>
+            <span class="lock-tag">Locked</span>
+          </button>
+        </nav>
+
+        <div class="scope-note" id="sidebarScopeCard">
+          <div class="scope-note-title">Focused Prototype Scope</div>
+          <p>Only <strong>UC-02: Make &amp; Manage Consultation Appointments</strong> is active in this interactive workspace.</p>
+        </div>
+
+        <div class="scope-note hidden" id="sidebarSupervisorCard">
+          <div class="scope-note-title">Assigned FYP Supervisor</div>
+          <div class="sup-card-name">Dr. Azlin Binti Nordin</div>
+          <div class="sup-card-room">KICT Room 3.12 · Consultation Hours</div>
+          <p class="sup-card-topic" id="stuTopicText"></p>
+        </div>
+      </div>
+
+      <div class="sidebar-profile">
+        <div class="avatar" id="profileAvatar">AN</div>
+        <div>
+          <div class="profile-name" id="profileName">Dr. Azlin Binti Nordin</div>
+          <div class="profile-role" id="profileRole">FYP Supervisor · KICT IIUM</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-area">
+      <!-- Top Command Bar -->
+      <header class="topbar">
+        <div>
+          <h1 id="pageTitle">Consultation Appointments (UC-02)</h1>
+          <p class="subtitle" id="pageSubtitle">Schedule direct consultations, publish open slots, and confirm, reschedule, or cancel student bookings.</p>
+        </div>
+        <div class="topbar-actions">
+          <label class="toggle-chip" title="Test database save failure & retry recovery">
+            <input type="checkbox" id="simulateErrorToggle" />
+            <span>Simulate Save Error</span>
+          </label>
+          <button type="button" class="btn btn-secondary" id="resetDemoBtn">Reset Demo Data</button>
+        </div>
+      </header>
+
+      <!-- Save Error Recovery Banner -->
+      <div class="error-banner hidden" id="saveErrorBanner" role="alert">
+        <div class="error-banner-text">
+          <strong>System Save Failure:</strong> Unable to persist appointment changes to the database. Draft inputs have been preserved.
+        </div>
+        <div class="error-banner-actions">
+          <button type="button" class="btn btn-danger btn-sm" id="retrySaveBtn">Retry Save</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="dismissErrorBtn">Dismiss</button>
+        </div>
+      </div>
+
+      <!-- ==================== SUPERVISOR PORTAL WORKSPACE ==================== -->
+      <div id="supervisorWorkspace">
+      <!-- Live KPI Strip -->
+      <section class="kpi-grid" aria-label="Appointment Metrics">
+        <div class="kpi-card">
+          <div class="kpi-head">
+            <span>OPEN SLOTS</span>
+            <span class="kpi-icon kpi-teal">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0F766E" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            </span>
+          </div>
+          <div class="kpi-val" id="kpiOpenSlots">0</div>
+          <div class="kpi-sub">Available for student booking</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-head">
+            <span>PENDING REQUESTS</span>
+            <span class="kpi-icon kpi-amber">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#92400E" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            </span>
+          </div>
+          <div class="kpi-val" id="kpiPending">0</div>
+          <div class="kpi-sub">Awaiting supervisor confirmation</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-head">
+            <span>CONFIRMED CONSULTS</span>
+            <span class="kpi-icon kpi-green">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#166534" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+            </span>
+          </div>
+          <div class="kpi-val" id="kpiConfirmed">0</div>
+          <div class="kpi-sub">Scheduled on active timetable</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-head">
+            <span>RESCHEDULED / CANCELLED</span>
+            <span class="kpi-icon kpi-rose">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#BE123C" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+            </span>
+          </div>
+          <div class="kpi-val" id="kpiReschedCancel">0</div>
+          <div class="kpi-sub">Updated or released bookings</div>
+        </div>
+      </section>
+
+      <!-- Workspace Tabs -->
+      <div class="tabs-bar" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="tabRequests" role="tab" aria-selected="true">
+          Manage Requests &amp; Bookings
+        </button>
+        <button type="button" class="tab-btn" data-tab="tabCreate" role="tab" aria-selected="false">
+          Make New Appointment &amp; Open Slots
+        </button>
+        <button type="button" class="tab-btn" data-tab="tabSchedule" role="tab" aria-selected="false">
+          Weekly Schedule &amp; Notification Log
+        </button>
+      </div>
+
+      <!-- TAB 1: MANAGE REQUESTS & BOOKINGS -->
+      <section class="tab-panel active" id="tabRequests">
+        <div class="card">
+          <div class="toolbar">
+            <div class="search-wrap">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="text" id="searchInput" placeholder="Search by student name, matric no, or ID (e.g. APT-201)..." />
+            </div>
+            <div class="filter-group">
+              <select id="statusFilter" aria-label="Filter by Status">
+                <option value="All">Status: All</option>
+                <option value="Pending">Pending</option>
+                <option value="Confirmed">Confirmed</option>
+                <option value="Rescheduled">Rescheduled</option>
+                <option value="Completed">Completed</option>
+                <option value="Cancelled">Cancelled</option>
+              </select>
+              <select id="modeFilter" aria-label="Filter by Mode">
+                <option value="All">Mode: All</option>
+                <option value="Physical">Physical</option>
+                <option value="Online">Online</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="appointmentsList" class="appt-list"></div>
+          <div id="emptyAppointments" class="empty-state hidden">
+            <strong>No matching appointments found.</strong>
+            <p>Try clearing your search or filters, or create a new appointment in the second tab.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: MAKE NEW APPOINTMENT & OPEN SLOTS -->
+      <section class="tab-panel" id="tabCreate">
+        <div class="split-2col">
+          <!-- Left: Direct Schedule Form -->
+          <div class="card">
+            <div class="card-header">
+              <h2>Make Direct Appointment</h2>
+              <span class="pill-tag">Supervisor-Initiated</span>
+            </div>
+            <p class="card-sub">Assign a consultation directly to a supervised student with double-booking checks.</p>
+
+            <form id="directApptForm" novalidate>
+              <div class="form-group">
+                <label for="directStudent">Assigned FYP Student *</label>
+                <select id="directStudent">
+                  <option value="">-- Select FYP Student --</option>
+                </select>
+                <div class="field-err" id="errDirectStudent"></div>
+              </div>
+
+              <div class="form-row-3">
+                <div class="form-group">
+                  <label for="directDate">Date * (After 2026-12-08)</label>
+                  <input type="date" id="directDate" value="2026-12-10" />
+                  <div class="field-err" id="errDirectDate"></div>
+                </div>
+                <div class="form-group">
+                  <label for="directStart">Start Time *</label>
+                  <input type="time" id="directStart" value="14:00" />
+                  <div class="field-err" id="errDirectStart"></div>
+                </div>
+                <div class="form-group">
+                  <label for="directEnd">End Time *</label>
+                  <input type="time" id="directEnd" value="14:30" />
+                  <div class="field-err" id="errDirectEnd"></div>
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label>Consultation Mode *</label>
+                  <div class="radio-row">
+                    <label class="radio-pill"><input type="radio" name="directMode" value="Physical" checked /> Physical</label>
+                    <label class="radio-pill"><input type="radio" name="directMode" value="Online" /> Online</label>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="directVenue" id="directVenueLabel">KICT Room / Venue *</label>
+                  <input type="text" id="directVenue" value="KICT Room 3.12" placeholder="e.g. KICT Room 3.12" />
+                  <div class="field-err" id="errDirectVenue"></div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <div class="label-between">
+                  <label for="directAgenda">Consultation Agenda * (10–300 chars)</label>
+                  <span class="char-count" id="directAgendaCount">0 / 300</span>
+                </div>
+                <textarea id="directAgenda" rows="3" placeholder="Describe topics to review (e.g., Chapter 3 methodology feedback &amp; dataset validation)..."></textarea>
+                <div class="field-err" id="errDirectAgenda"></div>
+              </div>
+
+              <div class="field-err conflict-box hidden" id="errDirectConflict"></div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Schedule &amp; Notify Student</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Right: Publish Open Slot & Live Slot Board -->
+          <div class="stack-col">
+            <div class="card">
+              <div class="card-header">
+                <h2>Publish Open Consultation Slot</h2>
+                <span class="pill-tag pill-teal">Self-Booking</span>
+              </div>
+              <p class="card-sub">Publish available times for students to book, or simulate a student request below.</p>
+
+              <form id="openSlotForm" novalidate>
+                <div class="form-row-3">
+                  <div class="form-group">
+                    <label for="slotDate">Date *</label>
+                    <input type="date" id="slotDate" value="2026-12-12" />
+                    <div class="field-err" id="errSlotDate"></div>
+                  </div>
+                  <div class="form-group">
+                    <label for="slotStart">Start *</label>
+                    <input type="time" id="slotStart" value="10:00" />
+                    <div class="field-err" id="errSlotStart"></div>
+                  </div>
+                  <div class="form-group">
+                    <label for="slotEnd">End *</label>
+                    <input type="time" id="slotEnd" value="10:30" />
+                    <div class="field-err" id="errSlotEnd"></div>
+                  </div>
+                </div>
+
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="slotMode">Mode *</label>
+                    <select id="slotMode">
+                      <option value="Physical">Physical</option>
+                      <option value="Online">Online</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="slotVenue">Venue / Link *</label>
+                    <input type="text" id="slotVenue" value="KICT Room 3.12" />
+                    <div class="field-err" id="errSlotVenue"></div>
+                  </div>
+                </div>
+
+                <div class="field-err conflict-box hidden" id="errSlotConflict"></div>
+
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary">+ Publish Open Slot</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2>Published Open Slots</h2>
+                <span class="muted-sm" id="slotCountLabel">0 slots open</span>
+              </div>
+              <div id="openSlotsBoard" class="slots-board"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: WEEKLY SCHEDULE & NOTIFICATION LOG -->
+      <section class="tab-panel" id="tabSchedule">
+        <div class="split-2col">
+          <div class="card">
+            <div class="card-header">
+              <h2>Chronological Consultation Timetable</h2>
+              <span class="muted-sm">Confirmed, Pending &amp; Open Slots</span>
+            </div>
+            <div id="scheduleTimeline" class="timeline-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Automated Notification &amp; Audit Feed</h2>
+              <span class="muted-sm">Real-time UC-02 events</span>
+            </div>
+            <div id="auditFeed" class="audit-list"></div>
+          </div>
+        </div>
+      </section>
+      </div>
+
+      <!-- ==================== STUDENT PORTAL WORKSPACE ==================== -->
+      <div id="studentWorkspace" class="hidden">
+        <!-- Student KPI Strip -->
+        <section class="kpi-grid" aria-label="Student Appointment Metrics">
+          <div class="kpi-card">
+            <div class="kpi-head">
+              <span>AVAILABLE OPEN SLOTS</span>
+              <span class="kpi-icon kpi-teal">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0F766E" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+              </span>
+            </div>
+            <div class="kpi-val" id="stuKpiOpen">0</div>
+            <div class="kpi-sub">Published by Dr. Azlin</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-head">
+              <span>UPCOMING CONSULTS</span>
+              <span class="kpi-icon kpi-green">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#166534" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+              </span>
+            </div>
+            <div class="kpi-val" id="stuKpiUpcoming">0</div>
+            <div class="kpi-sub" id="stuKpiNextSub">No upcoming sessions</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-head">
+              <span>PENDING APPROVAL</span>
+              <span class="kpi-icon kpi-amber">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#92400E" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+              </span>
+            </div>
+            <div class="kpi-val" id="stuKpiPending">0</div>
+            <div class="kpi-sub">Awaiting supervisor reply</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-head">
+              <span>COMPLETED SESSIONS</span>
+              <span class="kpi-icon kpi-sky">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#075985" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+              </span>
+            </div>
+            <div class="kpi-val" id="stuKpiCompleted">0</div>
+            <div class="kpi-sub">Semester 1, 2026/2027</div>
+          </div>
+        </section>
+
+        <!-- Student Workspace Tabs -->
+        <div class="tabs-bar stu-tabs-bar" role="tablist">
+          <button type="button" class="tab-btn stu-tab-btn active" data-stu-tab="stuTabBook" role="tab" aria-selected="true">
+            Available Open Slots &amp; Book
+          </button>
+          <button type="button" class="tab-btn stu-tab-btn" data-stu-tab="stuTabMyAppts" role="tab" aria-selected="false">
+            My Appointments (<span id="stuMyCount">0</span>)
+          </button>
+          <button type="button" class="tab-btn stu-tab-btn" data-stu-tab="stuTabNotifs" role="tab" aria-selected="false">
+            Notifications &amp; Schedule
+          </button>
+        </div>
+
+        <!-- TAB S1: AVAILABLE OPEN SLOTS & BOOKING FORM -->
+        <section class="stu-tab-panel active" id="stuTabBook">
+          <div class="split-2col">
+            <!-- Left: Published Open Slots -->
+            <div class="card">
+              <div class="card-header">
+                <h2>Available Open Slots — Dr. Azlin</h2>
+                <span class="pill-tag pill-teal" id="stuSlotCountTag">0 slots open</span>
+              </div>
+              <p class="card-sub">Select a published slot below to prefill date, time, and venue, or propose a custom time.</p>
+
+              <div class="toolbar" style="margin-bottom:10px;">
+                <div class="filter-group">
+                  <select id="stuSlotModeFilter" aria-label="Filter Open Slots by Mode">
+                    <option value="All">Mode: All</option>
+                    <option value="Physical">Physical</option>
+                    <option value="Online">Online</option>
+                  </select>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" id="stuCustomModeBtn">Propose Custom Date &amp; Time</button>
+              </div>
+
+              <div id="stuOpenSlotsList" class="slots-board"></div>
+            </div>
+
+            <!-- Right: Confirm Booking Request -->
+            <div class="card">
+              <div class="card-header">
+                <h2 id="stuBookFormTitle">Confirm Booking Request</h2>
+                <span class="pill-tag pill-teal" id="stuSelectedSlotBadge">Custom Time Request</span>
+              </div>
+              <p class="card-sub">Submit a consultation request with your milestone topic and agenda for Dr. Azlin to confirm.</p>
+
+              <form id="studentBookForm" novalidate>
+                <div class="form-group">
+                  <label>FYP Supervisor</label>
+                  <div class="readonly-field">Dr. Azlin Binti Nordin · KICT Level 5, Room 3.12</div>
+                </div>
+
+                <div class="form-row-3">
+                  <div class="form-group">
+                    <label for="stuDate">Date * (After 2026-12-08)</label>
+                    <input type="date" id="stuDate" value="2026-12-13" />
+                    <div class="field-err" id="errStuDate"></div>
+                  </div>
+                  <div class="form-group">
+                    <label for="stuStart">Start Time *</label>
+                    <input type="time" id="stuStart" value="10:00" />
+                    <div class="field-err" id="errStuStart"></div>
+                  </div>
+                  <div class="form-group">
+                    <label for="stuEnd">End Time *</label>
+                    <input type="time" id="stuEnd" value="10:30" />
+                    <div class="field-err" id="errStuEnd"></div>
+                  </div>
+                </div>
+
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label>Consultation Mode *</label>
+                    <div class="radio-row">
+                      <label class="radio-pill"><input type="radio" name="stuMode" value="Physical" checked /> Physical</label>
+                      <label class="radio-pill"><input type="radio" name="stuMode" value="Online" /> Online</label>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label for="stuVenue" id="stuVenueLabel">Venue / Meeting Link *</label>
+                    <input type="text" id="stuVenue" value="KICT Room 3.12" />
+                    <div class="field-err" id="errStuVenue"></div>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="stuMilestone">Milestone / Discussion Topic *</label>
+                  <select id="stuMilestone">
+                    <option value="Chapter 2 — Literature Review & Problem Statement">Chapter 2 — Literature Review &amp; Problem Statement</option>
+                    <option value="Chapter 3 — System Methodology & Design">Chapter 3 — System Methodology &amp; Design</option>
+                    <option value="Chapter 4 — Experimental Results & Calibration" selected>Chapter 4 — Experimental Results &amp; Calibration</option>
+                    <option value="Chapter 5 — Evaluation & Viva Preparation">Chapter 5 — Evaluation &amp; Viva Preparation</option>
+                    <option value="General FYP Progress & Logbook Review">General FYP Progress &amp; Logbook Review</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <div class="label-between">
+                    <label for="stuAgenda">Consultation Agenda * (10–300 chars)</label>
+                    <span class="char-count" id="stuAgendaCount">0 / 300</span>
+                  </div>
+                  <textarea id="stuAgenda" rows="3" placeholder="Explain what you want to discuss with Dr. Azlin (min 10 chars)..."></textarea>
+                  <div class="field-err" id="errStuAgenda"></div>
+                </div>
+
+                <label class="reminder-row">
+                  <input type="checkbox" id="stuReminderChk" checked />
+                  <span>Send email &amp; portal reminder 1 hour before consultation</span>
+                </label>
+
+                <div class="field-err conflict-box hidden" id="errStuConflict"></div>
+
+                <div class="form-actions">
+                  <button type="button" class="btn btn-secondary" id="stuClearFormBtn">Clear Form</button>
+                  <button type="submit" class="btn btn-primary">Submit Booking Request</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB S2: MY APPOINTMENTS -->
+        <section class="stu-tab-panel" id="stuTabMyAppts">
+          <div class="card">
+            <div class="toolbar">
+              <div class="search-wrap">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input type="text" id="stuSearchInput" placeholder="Search by Appt ID, topic, venue, or date..." />
+              </div>
+              <div class="filter-group">
+                <select id="stuStatusFilter" aria-label="Filter My Appointments by Status">
+                  <option value="All">Status: All</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Confirmed">Confirmed</option>
+                  <option value="Rescheduled">Rescheduled</option>
+                  <option value="Completed">Completed</option>
+                  <option value="Cancelled">Cancelled</option>
+                </select>
+                <select id="stuModeFilter" aria-label="Filter My Appointments by Mode">
+                  <option value="All">Mode: All</option>
+                  <option value="Physical">Physical</option>
+                  <option value="Online">Online</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="stuAppointmentsList" class="appt-list"></div>
+            <div id="stuEmptyAppointments" class="empty-state hidden">
+              <strong>No appointments match your filters.</strong>
+              <p>Clear your filters or book a new consultation slot in the first tab.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB S3: NOTIFICATIONS & SCHEDULE -->
+        <section class="stu-tab-panel" id="stuTabNotifs">
+          <div class="split-2col">
+            <div class="card">
+              <div class="card-header">
+                <h2>My Upcoming Consultation Schedule</h2>
+                <span class="muted-sm">Bookings &amp; Available Open Slots</span>
+              </div>
+              <div id="stuScheduleTimeline" class="timeline-list"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2>Supervisor Notifications &amp; Activity</h2>
+                <span class="muted-sm">Updates for selected student</span>
+              </div>
+              <div id="stuNotifFeed" class="audit-list"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Reschedule Modal -->
+  <div class="modal-backdrop hidden" id="rescheduleModal" role="dialog" aria-modal="true" aria-labelledby="reschedTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="reschedTitle">Reschedule Consultation</h3>
+        <button type="button" class="icon-close" data-close="rescheduleModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-sub" id="reschedStudentMeta"></div>
+      <form id="rescheduleForm" novalidate>
+        <div class="form-row-3">
+          <div class="form-group">
+            <label for="resDate">New Date *</label>
+            <input type="date" id="resDate" />
+            <div class="field-err" id="errResDate"></div>
+          </div>
+          <div class="form-group">
+            <label for="resStart">Start *</label>
+            <input type="time" id="resStart" />
+            <div class="field-err" id="errResStart"></div>
+          </div>
+          <div class="form-group">
+            <label for="resEnd">End *</label>
+            <input type="time" id="resEnd" />
+            <div class="field-err" id="errResEnd"></div>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="resMode">Mode *</label>
+            <select id="resMode">
+              <option value="Physical">Physical</option>
+              <option value="Online">Online</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="resVenue">Venue / Meeting Link *</label>
+            <input type="text" id="resVenue" />
+            <div class="field-err" id="errResVenue"></div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="resReason">Reason for Rescheduling * (min 10 chars)</label>
+          <textarea id="resReason" rows="2" placeholder="Explain schedule change so the student is notified..."></textarea>
+          <div class="field-err" id="errResReason"></div>
+        </div>
+        <div class="field-err conflict-box hidden" id="errResConflict"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" data-close="rescheduleModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Reschedule &amp; Notify</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Cancel Modal -->
+  <div class="modal-backdrop hidden" id="cancelModal" role="dialog" aria-modal="true" aria-labelledby="cancelTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="cancelTitle">Cancel Consultation</h3>
+        <button type="button" class="icon-close" data-close="cancelModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-sub" id="cancelStudentMeta"></div>
+      <form id="cancelForm" novalidate>
+        <div class="form-group">
+          <label for="cancelReason">Cancellation Reason * (min 10 chars)</label>
+          <textarea id="cancelReason" rows="3" placeholder="Provide reason for cancelling so the student can book an alternative slot..."></textarea>
+          <div class="field-err" id="errCancelReason"></div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" data-close="cancelModal">Keep Appointment</button>
+          <button type="submit" class="btn btn-danger">Confirm Cancellation</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- View Details Modal -->
+  <div class="modal-backdrop hidden" id="detailsModal" role="dialog" aria-modal="true" aria-labelledby="detailsTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="detailsTitle">Appointment Details</h3>
+        <button type="button" class="icon-close" data-close="detailsModal" aria-label="Close">&times;</button>
+      </div>
+      <div id="detailsBody" class="details-body"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" data-close="detailsModal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Student Edit Agenda Modal -->
+  <div class="modal-backdrop hidden" id="editAgendaModal" role="dialog" aria-modal="true" aria-labelledby="editAgendaTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="editAgendaTitle">Edit Consultation Agenda</h3>
+        <button type="button" class="icon-close" data-close="editAgendaModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-sub" id="editAgendaMeta"></div>
+      <form id="editAgendaForm" novalidate>
+        <div class="form-group">
+          <div class="label-between">
+            <label for="editAgendaInput">Updated Agenda * (10–300 chars)</label>
+            <span class="char-count" id="editAgendaCount">0 / 300</span>
+          </div>
+          <textarea id="editAgendaInput" rows="3" placeholder="Update discussion topics for your supervisor..."></textarea>
+          <div class="field-err" id="errEditAgenda"></div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" data-close="editAgendaModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Agenda</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Student Request Reschedule Modal -->
+  <div class="modal-backdrop hidden" id="stuRescheduleModal" role="dialog" aria-modal="true" aria-labelledby="stuReschedTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="stuReschedTitle">Request Reschedule</h3>
+        <button type="button" class="icon-close" data-close="stuRescheduleModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-sub" id="stuReschedMeta"></div>
+      <form id="stuRescheduleForm" novalidate>
+        <div class="form-row-3">
+          <div class="form-group">
+            <label for="stuResDate">Proposed Date *</label>
+            <input type="date" id="stuResDate" />
+            <div class="field-err" id="errStuResDate"></div>
+          </div>
+          <div class="form-group">
+            <label for="stuResStart">Start *</label>
+            <input type="time" id="stuResStart" />
+            <div class="field-err" id="errStuResStart"></div>
+          </div>
+          <div class="form-group">
+            <label for="stuResEnd">End *</label>
+            <input type="time" id="stuResEnd" />
+            <div class="field-err" id="errStuResEnd"></div>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="stuResMode">Mode *</label>
+            <select id="stuResMode">
+              <option value="Physical">Physical</option>
+              <option value="Online">Online</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="stuResVenue">Venue / Meeting Link *</label>
+            <input type="text" id="stuResVenue" />
+            <div class="field-err" id="errStuResVenue"></div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="stuResReason">Reason for Reschedule Request * (min 10 chars)</label>
+          <textarea id="stuResReason" rows="2" placeholder="Explain why you need a different time slot..."></textarea>
+          <div class="field-err" id="errStuResReason"></div>
+        </div>
+        <div class="field-err conflict-box hidden" id="errStuResConflict"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" data-close="stuRescheduleModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Submit Reschedule Request</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
