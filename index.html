@@ -15,13 +15,13 @@
           <div class="brand-mark">FS</div>
           <div>
             <div class="brand-title">FSMS Portal</div>
-            <div class="brand-sub" id="brandSub">KICT · Supervisor</div>
+            <div class="brand-sub" id="brandSub">KICT · Student</div>
           </div>
         </div>
 
         <div class="role-switcher" role="group" aria-label="Switch Portal Role">
-          <button type="button" class="role-btn active" id="roleSupervisorBtn" data-role="supervisor">Supervisor</button>
-          <button type="button" class="role-btn" id="roleStudentBtn" data-role="student">Student</button>
+          <button type="button" class="role-btn active" id="roleStudentBtn" data-role="student">Student</button>
+          <button type="button" class="role-btn" id="roleSupervisorBtn" data-role="supervisor">Supervisor</button>
         </div>
 
         <div class="student-switcher hidden" id="studentSwitcherWrap">
@@ -30,10 +30,10 @@
         </div>
 
         <nav class="nav-list" aria-label="Module Navigation">
-          <button type="button" class="nav-item nav-locked" data-locked="UC-01: Supervisor Dashboard">
+          <button type="button" class="nav-item nav-locked" data-locked="UC-01: Supervision Dashboard">
             <span class="nav-left">
               <span class="nav-dot"></span>
-              <span>Dashboard (UC-01)</span>
+              <span id="navLabel1">Supervision Dashboard (UC-01)</span>
             </span>
             <span class="lock-tag">Locked</span>
           </button>
@@ -41,34 +41,34 @@
           <button type="button" class="nav-item nav-active" id="navAppointments">
             <span class="nav-left">
               <span class="nav-dot"></span>
-              <span id="navActiveLabel">Make Appointments (UC-02)</span>
+              <span id="navActiveLabel">Book &amp; Manage Appt (UC-02)</span>
             </span>
             <span class="count-pill" id="pendingBadge">0</span>
           </button>
 
-          <button type="button" class="nav-item nav-locked" data-locked="UC-03: Update Project Standing">
+          <button type="button" class="nav-item nav-locked" data-locked="UC-03: Track Project Milestones">
             <span class="nav-left">
               <span class="nav-dot"></span>
-              <span>Project Standing (UC-03)</span>
+              <span id="navLabel3">Project Milestones (UC-03)</span>
             </span>
             <span class="lock-tag">Locked</span>
           </button>
 
-          <button type="button" class="nav-item nav-locked" data-locked="UC-04: Review Student Progress Log">
+          <button type="button" class="nav-item nav-locked" data-locked="UC-04: Submit Weekly Progress Log">
             <span class="nav-left">
               <span class="nav-dot"></span>
-              <span>Progress Logs (UC-04)</span>
+              <span id="navLabel4">Submit Progress Log (UC-04)</span>
             </span>
             <span class="lock-tag">Locked</span>
           </button>
         </nav>
 
-        <div class="scope-note" id="sidebarScopeCard">
+        <div class="scope-note hidden" id="sidebarScopeCard">
           <div class="scope-note-title">Focused Prototype Scope</div>
-          <p>Only <strong>UC-02: Make &amp; Manage Consultation Appointments</strong> is active in this interactive workspace.</p>
+          <p>Supervisor view acts as <strong>Secondary Actor</strong> to publish open slots and confirm or update student bookings.</p>
         </div>
 
-        <div class="scope-note hidden" id="sidebarSupervisorCard">
+        <div class="scope-note" id="sidebarSupervisorCard">
           <div class="scope-note-title">Assigned FYP Supervisor</div>
           <div class="sup-card-name">Dr. Azlin Binti Nordin</div>
           <div class="sup-card-room">KICT Room 3.12 · Consultation Hours</div>
@@ -77,10 +77,10 @@
       </div>
 
       <div class="sidebar-profile">
-        <div class="avatar" id="profileAvatar">AN</div>
+        <div class="avatar" id="profileAvatar">AH</div>
         <div>
-          <div class="profile-name" id="profileName">Dr. Azlin Binti Nordin</div>
-          <div class="profile-role" id="profileRole">FYP Supervisor · KICT IIUM</div>
+          <div class="profile-name" id="profileName">Aisyah Humaira binti Razak</div>
+          <div class="profile-role" id="profileRole">2314201 · FYP 2 Student</div>
         </div>
       </div>
     </aside>
@@ -111,7 +111,7 @@
       </div>
 
       <!-- ==================== SUPERVISOR PORTAL WORKSPACE ==================== -->
-      <div id="supervisorWorkspace">
+      <div id="supervisorWorkspace" class="hidden">
       <!-- Live KPI Strip -->
       <section class="kpi-grid" aria-label="Appointment Metrics">
         <div class="kpi-card">
@@ -388,7 +388,7 @@
       </div>
 
       <!-- ==================== STUDENT PORTAL WORKSPACE ==================== -->
-      <div id="studentWorkspace" class="hidden">
+      <div id="studentWorkspace">
         <!-- Student KPI Strip -->
         <section class="kpi-grid" aria-label="Student Appointment Metrics">
           <div class="kpi-card">
@@ -439,13 +439,13 @@
         <!-- Student Workspace Tabs -->
         <div class="tabs-bar stu-tabs-bar" role="tablist">
           <button type="button" class="tab-btn stu-tab-btn active" data-stu-tab="stuTabBook" role="tab" aria-selected="true">
-            Available Open Slots &amp; Book
+            Book Consultation Slot (Basic &amp; A1)
           </button>
           <button type="button" class="tab-btn stu-tab-btn" data-stu-tab="stuTabMyAppts" role="tab" aria-selected="false">
             My Appointments (<span id="stuMyCount">0</span>)
           </button>
           <button type="button" class="tab-btn stu-tab-btn" data-stu-tab="stuTabNotifs" role="tab" aria-selected="false">
-            Notifications &amp; Schedule
+            My Schedule &amp; Notifications
           </button>
         </div>
 
@@ -598,6 +598,7 @@
                   <option value="Physical">Physical</option>
                   <option value="Online">Online</option>
                 </select>
+                <button type="button" class="btn btn-secondary btn-sm" id="stuResetFiltersBtn">Reset Filters</button>
               </div>
             </div>
 
@@ -765,6 +766,15 @@
       </div>
       <div class="modal-sub" id="editAgendaMeta"></div>
       <form id="editAgendaForm" novalidate>
+        <div class="form-group">
+          <label>Updated Preparation Checklist</label>
+          <div class="checklist-grid">
+            <label class="chk-pill"><input type="checkbox" name="editPrep" value="Progress Log / Draft Chapter" /> Progress Log / Draft Chapter</label>
+            <label class="chk-pill"><input type="checkbox" name="editPrep" value="System / Prototype Demo" /> System / Prototype Demo</label>
+            <label class="chk-pill"><input type="checkbox" name="editPrep" value="Experiment Dataset / Results" /> Experiment Dataset / Results</label>
+            <label class="chk-pill"><input type="checkbox" name="editPrep" value="FYP Evaluation Form" /> FYP Evaluation Form</label>
+          </div>
+        </div>
         <div class="form-group">
           <div class="label-between">
             <label for="editAgendaInput">Updated Agenda * (10–300 chars)</label>

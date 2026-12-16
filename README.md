@@ -1,19 +1,20 @@
-# FSMS — Consultation Appointments (UC-02)
+# FSMS — Book & Manage Consultation Appointment (UC-02 · Student-Primary)
 
-Interactive web prototype for **UC-02: Make & Manage Consultation Appointments** from the **FYP Supervisory Management System (FSMS)** (KICT, IIUM), featuring synchronized **Supervisor** and **Student** portals.
+Interactive web prototype for **UC-02: Book & Manage Consultation Appointment** from the **FYP Supervisory Management System (FSMS)** (KICT, IIUM), aligned 1-to-1 with **FYP Student** as the **Primary Actor** and **FYP Supervisor** as the **Secondary Actor**.
 
 **Live App (GitHub Pages):** https://syaheem.github.io/fsms-uc02-appointments/
 
-## Features Implemented
-- **Dual-Portal Switcher (Sidebar):** Switch live between **Supervisor** (`Dr. Azlin Binti Nordin`) and **Student** (`Aisyah Humaira binti Razak`) sharing one live `localStorage` state.
-- **Supervisor Portal:**
-  - Filter & search booking requests (`APT-201`..), confirm pending consultations, reschedule (`A1`) or cancel with mandatory reason, mark confirmed appointments completed, and view audit history details.
-  - Schedule direct appointments (`Basic Flow`) with overlap checks (`E2`), and publish / delete / simulate student bookings on open consultation slots (`A3`).
-  - Chronological consultation timetable, real-time notification/audit feed, and simulated Save Error / Retry recovery (`E3`).
-- **Student Portal:**
-  - Browse Supervisor Dr. Azlin's available open consultation slots, click a slot to prefill the booking form, or propose a custom date and time with milestone selection, 10–300 character agenda validation (`E1`), reminder preference, and double-booking conflict protection (`E2`).
-  - Manage personal consultations (`My Appointments`): edit agenda on pending requests, request reschedules, withdraw/cancel bookings, join online meetings, and inspect audit history.
-  - View chronological upcoming schedule and student-specific notifications.
+## Actors & Synchronized Portals
+- **Primary Actor — FYP Student (`Aisyah Humaira binti Razak · 2314201`, Default Landing Portal):**
+  - **Basic Flow:** Browse published open slots from `Dr. Azlin Binti Nordin`, click **Select Slot** to prefill schedule & venue, select **Milestone / Topic**, tick **Expected Preparation Checklist** items, enter a 10–300 char agenda, and submit as a **Pending** booking.
+  - **Alternate Flow A1 (Custom Time):** Propose a custom future date, start time, duration (`30`/`45`/`60 min`), Physical room / Online link, and agenda.
+  - **Alternate Flow A2 (Edit Pending Agenda):** Update agenda text and preparation checklist items on any **Pending** booking.
+  - **Alternate Flow A3 (Request Reschedule):** Propose a new date/time/venue with a **Reason Category** and detailed remarks on confirmed/rescheduled consultations.
+  - **Alternate Flow A4 (Withdraw / Cancel):** Withdraw pending requests or cancel consultations with a categorized reason.
+  - **Alternate Flow A5 (Filter, Search & Notifications):** Search/filter **My Appointments**, reset filters, inspect **View Details** audit trails, and check chronological schedule & notifications.
+  - **Exception Flows E1–E3:** Inline input validation (`E1`), double-booking time overlap protection (`E2`), and database Save Error + Retry recovery (`E3`).
+- **Secondary Actor — FYP Supervisor (`Dr. Azlin Binti Nordin`, Accessible via Sidebar Role Switcher):**
+  - Publish or delete open consultation slots, confirm/reschedule/cancel/complete student requests, and schedule direct consultations synced in real time via `localStorage`.
 
 ## Run Locally
 Open `index.html` directly in any modern browser, or serve the folder statically:

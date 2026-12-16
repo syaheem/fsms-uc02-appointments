@@ -1,6 +1,6 @@
 /* FSMS UC-02: Make & Manage Consultation Appointments — Interactive Logic */
 (function () {
-  const STORAGE_KEY = "fsms_uc02_appointment_state_v3";
+  const STORAGE_KEY = "fsms_uc02_appointment_state_v4";
   const TODAY_STR = "2026-12-08";
 
   const PHYSICAL_VENUES = [
@@ -110,7 +110,7 @@
   let pendingRetryAction = null;
   let activeModalId = null;
   let toastTimer = null;
-  let currentRole = "supervisor";
+  let currentRole = "student";
   let activeStudentMatric = STUDENTS[0].matric;
   let selectedSlotId = null;
   let cancelInitiator = "supervisor";
@@ -267,24 +267,30 @@
     if (isStu) {
       const stu = getActiveStudent();
       document.getElementById("brandSub").textContent = "KICT · Student";
-      document.getElementById("navActiveLabel").textContent = "Book Appointment (UC-02)";
+      document.getElementById("navLabel1").textContent = "Supervision Dashboard (UC-01)";
+      document.getElementById("navActiveLabel").textContent = "Book & Manage Appt (UC-02)";
+      document.getElementById("navLabel3").textContent = "Project Milestones (UC-03)";
+      document.getElementById("navLabel4").textContent = "Submit Progress Log (UC-04)";
       document.getElementById("stuTopicText").textContent = `${stu.stage} · ${stu.topic}`;
       document.getElementById("profileAvatar").textContent = getInitials(stu.name);
       document.getElementById("profileName").textContent = stu.name;
       document.getElementById("profileRole").textContent = `${stu.matric} · ${stu.stage} Student`;
-      document.getElementById("pageTitle").textContent = "Book Consultation Appointment (UC-02)";
+      document.getElementById("pageTitle").textContent = "Book & Manage Consultation Appointment (UC-02)";
       document.getElementById("pageSubtitle").textContent =
-        "Browse Dr. Azlin Binti Nordin's published open slots, propose custom times, or manage your consultations.";
+        "Select an open slot from Dr. Azlin, propose a custom time [A1], or manage your bookings [A2–A5].";
       document.getElementById("topbarQuickBtn").textContent = "My Appointments";
     } else {
       document.getElementById("brandSub").textContent = "KICT · Supervisor";
-      document.getElementById("navActiveLabel").textContent = "Make Appointments (UC-02)";
+      document.getElementById("navLabel1").textContent = "Dashboard (UC-01)";
+      document.getElementById("navActiveLabel").textContent = "Manage Appointments (UC-02)";
+      document.getElementById("navLabel3").textContent = "Project Standing (UC-03)";
+      document.getElementById("navLabel4").textContent = "Progress Logs (UC-04)";
       document.getElementById("profileAvatar").textContent = "AN";
       document.getElementById("profileName").textContent = "Dr. Azlin Binti Nordin";
       document.getElementById("profileRole").textContent = "FYP Supervisor · KICT IIUM";
-      document.getElementById("pageTitle").textContent = "Consultation Appointments (UC-02)";
+      document.getElementById("pageTitle").textContent = "Manage Consultation Appointments (UC-02 · Secondary Actor)";
       document.getElementById("pageSubtitle").textContent =
-        "Schedule direct consultations, publish open slots, and confirm, reschedule, or cancel student bookings.";
+        "Publish open slots and confirm, reschedule, cancel, or complete student consultation requests.";
       document.getElementById("topbarQuickBtn").textContent = "+ Make Appointment";
     }
   }
@@ -1226,6 +1232,12 @@
     document.getElementById("stuSearchInput").addEventListener("input", renderStudentAppointments);
     document.getElementById("stuStatusFilter").addEventListener("change", renderStudentAppointments);
     document.getElementById("stuModeFilter").addEventListener("change", renderStudentAppointments);
+    document.getElementById("stuResetFiltersBtn").addEventListener("click", () => {
+      document.getElementById("stuSearchInput").value = "";
+      document.getElementById("stuStatusFilter").value = "All";
+      document.getElementById("stuModeFilter").value = "All";
+      renderStudentAppointments();
+    });
 
     document.getElementById("stuCustomModeBtn").addEventListener("click", () => {
       clearSelectedSlot(true);
@@ -1373,6 +1385,10 @@
       } else if (act === "edit-agenda") {
         activeModalId = appt.id;
         document.getElementById("editAgendaMeta").textContent = `${appt.id} · ${appt.date} (${appt.startTime}–${appt.endTime})`;
+        const curPrep = Array.isArray(appt.prepItems) ? appt.prepItems : [];
+        document.querySelectorAll('input[name="editPrep"]').forEach((c) => {
+          c.checked = curPrep.includes(c.value);
+        });
         document.getElementById("editAgendaInput").value = appt.agenda;
         document.getElementById("editAgendaCount").textContent = `${appt.agenda.length} / 300`;
         document.getElementById("editAgendaCount").classList.toggle("valid", appt.agenda.length >= 10 && appt.agenda.length <= 300);
@@ -1438,7 +1454,8 @@
       if (!appt) return;
       const ok = commitWithErrorCheck(() => {
         appt.agenda = agenda;
-        appt.history.push(`${formatNow()} — Agenda updated by student.`);
+        appt.prepItems = getCheckedPrepItems("editPrep");
+        appt.history.push(`${formatNow()} — Agenda & checklist updated by student.`);
         addAudit(`${appt.id} consultation agenda updated by ${appt.studentName}.`);
       });
       if (ok) {
