@@ -277,7 +277,7 @@
       document.getElementById("profileRole").textContent = `${stu.matric} · ${stu.stage} Student`;
       document.getElementById("pageTitle").textContent = "Book & Manage Consultation Appointment (UC-02)";
       document.getElementById("pageSubtitle").textContent =
-        "Select an open slot from Dr. Azlin, propose a custom time [A1], or manage your bookings [A2–A5].";
+        "Select an open slot from Dr. Azlin, propose a custom time, or manage your bookings.";
       document.getElementById("topbarQuickBtn").textContent = "My Appointments";
     } else {
       document.getElementById("brandSub").textContent = "KICT · Supervisor";
