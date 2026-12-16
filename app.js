@@ -1,21 +1,20 @@
-/* FSMS UC-02: Make & Manage Consultation Appointments — Interactive Logic */
+/* FSMS: Consultation Appointments */
 (function () {
-  const STORAGE_KEY = "fsms_uc02_appointment_state_v4";
+  const STORAGE_KEY = "fsms_appointment_state_v5";
   const TODAY_STR = "2026-12-08";
 
   const PHYSICAL_VENUES = [
-    "KICT Room 3.12 (Supervisor Office)",
+    "KICT Room 3.12",
     "KICT AI Lab 2",
-    "KICT Discussion Room L4-03",
-    "KICT FYP Consultation Pod A",
+    "Discussion Room L4-03",
   ];
   const ONLINE_VENUES = [
-    "https://meet.iium.edu.my/kict-azlin-uc02",
-    "https://teams.microsoft.com/l/meetup-join/kict-fyp-azlin",
+    "Google Meet (Dr. Azlin)",
+    "Microsoft Teams",
   ];
 
   const STUDENTS = [
-    { matric: "2314201", name: "Aisyah Humaira binti Razak", stage: "FYP 2", topic: "Smart IoT Campus Energy Monitoring System" },
+    { matric: "2314201", name: "Aisyah Humaira binti Razak", stage: "FYP 2", topic: "Campus Energy Monitoring System" },
   ];
 
   const INITIAL_APPOINTMENTS = [
@@ -28,13 +27,11 @@
       startTime: "14:30",
       endTime: "15:00",
       mode: "Physical",
-      venue: "KICT Room 3.12 (Supervisor Office)",
-      milestone: "Chapter 4 — Experimental Results & Calibration",
-      prepItems: ["Progress Log / Draft Chapter", "Experiment Dataset / Results"],
-      agenda: "Review ESP32 MQTT telemetry calibration results and Chapter 4 outline.",
+      venue: "KICT Room 3.12",
+      agenda: "Review Chapter 4 draft and test results.",
       status: "Confirmed",
-      supervisorNote: "Confirmed — please bring lab calibration CSV printout.",
-      history: ["06 Dec 2026, 10:15 AM — Booked by student and confirmed by supervisor."],
+      supervisorNote: "Please bring your latest draft.",
+      history: ["06 Dec 2026, 10:15 AM — Booked and confirmed."],
     },
     {
       id: "APT-202",
@@ -45,32 +42,10 @@
       startTime: "10:30",
       endTime: "11:00",
       mode: "Online",
-      venue: "https://meet.iium.edu.my/kict-azlin-uc02",
-      milestone: "Chapter 3 — System Methodology & Design",
-      prepItems: ["Progress Log / Draft Chapter", "System / Prototype Demo"],
-      agenda: "Discuss Wi-Fi exponential backoff reconnect strategy for Node-3 sensor.",
+      venue: "Google Meet (Dr. Azlin)",
+      agenda: "Check methodology section before submission.",
       status: "Pending",
-      history: ["07 Dec 2026, 04:20 PM — Consultation requested by student."],
-    },
-    {
-      id: "APT-203",
-      matric: "2314201",
-      studentName: "Aisyah Humaira binti Razak",
-      stage: "FYP 2",
-      date: "2026-12-11",
-      startTime: "15:30",
-      endTime: "16:00",
-      mode: "Online",
-      venue: "https://meet.iium.edu.my/kict-azlin-uc02",
-      milestone: "Chapter 4 — Experimental Results & Calibration",
-      prepItems: ["Progress Log / Draft Chapter"],
-      agenda: "Final check on Chapter 4 experimental accuracy tables and chart formatting.",
-      status: "Rescheduled",
-      supervisorNote: "[KICT Faculty / Committee Meeting] Rescheduled to 11 Dec due to KICT Kulliyyah meeting.",
-      history: [
-        "05 Dec 2026, 02:00 PM — Originally scheduled for 09 Dec, 11:00 AM.",
-        "07 Dec 2026, 09:30 AM — Rescheduled to 11 Dec due to KICT Kulliyyah meeting.",
-      ],
+      history: ["07 Dec 2026, 04:20 PM — Requested by student."],
     },
     {
       id: "APT-199",
@@ -81,29 +56,26 @@
       startTime: "10:00",
       endTime: "10:30",
       mode: "Physical",
-      venue: "KICT Room 3.12 (Supervisor Office)",
-      milestone: "Chapter 3 — System Methodology & Design",
-      prepItems: ["System / Prototype Demo"],
-      agenda: "Confirm MQTT broker TLS setup and sensor enclosure wiring diagram.",
+      venue: "KICT Room 3.12",
+      agenda: "Project progress & timeline check.",
       status: "Completed",
-      supervisorNote: "Completed — hardware node ready for 24-hour soak test.",
+      supervisorNote: "Approved to proceed to testing.",
       history: [
         "30 Nov 2026, 09:00 AM — Booked and confirmed.",
-        "02 Dec 2026, 10:35 AM — Marked Completed by supervisor.",
+        "02 Dec 2026, 10:35 AM — Completed.",
       ],
     },
   ];
 
   const INITIAL_SLOTS = [
-    { id: "SLT-01", date: "2026-12-12", startTime: "09:30", endTime: "10:00", mode: "Physical", venue: "KICT Room 3.12 (Supervisor Office)" },
-    { id: "SLT-02", date: "2026-12-12", startTime: "11:00", endTime: "11:30", mode: "Online", venue: "https://meet.iium.edu.my/kict-azlin-uc02" },
-    { id: "SLT-03", date: "2026-12-14", startTime: "14:00", endTime: "14:30", mode: "Physical", venue: "KICT Room 3.12 (Supervisor Office)" },
+    { id: "SLT-01", date: "2026-12-12", startTime: "09:30", endTime: "10:00", mode: "Physical", venue: "KICT Room 3.12" },
+    { id: "SLT-02", date: "2026-12-12", startTime: "11:00", endTime: "11:30", mode: "Online", venue: "Google Meet (Dr. Azlin)" },
+    { id: "SLT-03", date: "2026-12-14", startTime: "14:00", endTime: "14:30", mode: "Physical", venue: "KICT Room 3.12" },
   ];
 
   const INITIAL_AUDIT = [
-    { message: "APT-202 request received from Aisyah Humaira binti Razak (2314201).", ts: "07 Dec 2026, 04:20 PM" },
-    { message: "APT-203 rescheduled and notification dispatched to Aisyah Humaira binti Razak.", ts: "07 Dec 2026, 09:30 AM" },
-    { message: "APT-201 confirmed for Aisyah Humaira binti Razak (2026-12-09, 14:30).", ts: "06 Dec 2026, 10:15 AM" },
+    { message: "APT-202 requested for 10 Dec (10:30–11:00).", ts: "07 Dec 2026, 04:20 PM" },
+    { message: "APT-201 confirmed by Dr. Azlin for 09 Dec (14:30–15:00).", ts: "06 Dec 2026, 10:15 AM" },
   ];
 
   let state = loadState();
@@ -196,18 +168,9 @@
   }
 
   function commitWithErrorCheck(actionFn) {
-    const simErr = document.getElementById("simulateErrorToggle").checked;
-    if (simErr) {
-      pendingRetryAction = actionFn;
-      closeAllModals();
-      document.getElementById("saveErrorBanner").classList.remove("hidden");
-      showToast("Simulated save error triggered — changes rolled back.");
-      return false;
-    }
     actionFn();
     saveState();
     pendingRetryAction = null;
-    document.getElementById("saveErrorBanner").classList.add("hidden");
     renderAll();
     return true;
   }
@@ -259,7 +222,6 @@
     document.getElementById("roleSupervisorBtn").classList.toggle("active", !isStu);
     document.getElementById("roleStudentBtn").classList.toggle("active", isStu);
     document.getElementById("studentSwitcherWrap").classList.toggle("hidden", !isStu || STUDENTS.length <= 1);
-    document.getElementById("sidebarScopeCard").classList.toggle("hidden", isStu);
     document.getElementById("sidebarSupervisorCard").classList.toggle("hidden", !isStu);
     document.getElementById("supervisorWorkspace").classList.toggle("hidden", isStu);
     document.getElementById("studentWorkspace").classList.toggle("hidden", !isStu);
@@ -267,30 +229,30 @@
     if (isStu) {
       const stu = getActiveStudent();
       document.getElementById("brandSub").textContent = "KICT · Student";
-      document.getElementById("navLabel1").textContent = "Supervision Dashboard (UC-01)";
-      document.getElementById("navActiveLabel").textContent = "Book & Manage Appt (UC-02)";
-      document.getElementById("navLabel3").textContent = "Project Milestones (UC-03)";
-      document.getElementById("navLabel4").textContent = "Submit Progress Log (UC-04)";
+      document.getElementById("navLabel1").textContent = "Dashboard";
+      document.getElementById("navActiveLabel").textContent = "Appointments";
+      document.getElementById("navLabel3").textContent = "Milestones";
+      document.getElementById("navLabel4").textContent = "Progress Log";
       document.getElementById("stuTopicText").textContent = `${stu.stage} · ${stu.topic}`;
       document.getElementById("profileAvatar").textContent = getInitials(stu.name);
       document.getElementById("profileName").textContent = stu.name;
       document.getElementById("profileRole").textContent = `${stu.matric} · ${stu.stage} Student`;
-      document.getElementById("pageTitle").textContent = "Book & Manage Consultation Appointment (UC-02)";
+      document.getElementById("pageTitle").textContent = "Consultation Appointments";
       document.getElementById("pageSubtitle").textContent =
-        "Select an open slot from Dr. Azlin, propose a custom time, or manage your bookings.";
+        "Book a consultation slot or manage your upcoming meetings.";
       document.getElementById("topbarQuickBtn").textContent = "My Appointments";
     } else {
       document.getElementById("brandSub").textContent = "KICT · Supervisor";
-      document.getElementById("navLabel1").textContent = "Dashboard (UC-01)";
-      document.getElementById("navActiveLabel").textContent = "Manage Appointments (UC-02)";
-      document.getElementById("navLabel3").textContent = "Project Standing (UC-03)";
-      document.getElementById("navLabel4").textContent = "Progress Logs (UC-04)";
+      document.getElementById("navLabel1").textContent = "Dashboard";
+      document.getElementById("navActiveLabel").textContent = "Appointments";
+      document.getElementById("navLabel3").textContent = "Project Standing";
+      document.getElementById("navLabel4").textContent = "Progress Logs";
       document.getElementById("profileAvatar").textContent = "AN";
       document.getElementById("profileName").textContent = "Dr. Azlin Binti Nordin";
       document.getElementById("profileRole").textContent = "FYP Supervisor · KICT IIUM";
-      document.getElementById("pageTitle").textContent = "Manage Consultation Appointments (UC-02 · Secondary Actor)";
+      document.getElementById("pageTitle").textContent = "Manage Appointments";
       document.getElementById("pageSubtitle").textContent =
-        "Publish open slots and confirm, reschedule, cancel, or complete student consultation requests.";
+        "Publish open slots and review student consultation requests.";
       document.getElementById("topbarQuickBtn").textContent = "+ Make Appointment";
     }
   }
@@ -477,8 +439,7 @@
           <span class="muted-sm">${escapeHtml(s.mode)} · ${escapeHtml(s.venue)}</span>
         </div>
         <div class="slot-actions">
-          <button type="button" class="btn btn-primary btn-sm" data-slot-action="book" data-id="${escapeHtml(s.id)}">Simulate Student Booking</button>
-          <button type="button" class="btn btn-secondary btn-sm" data-slot-action="delete" data-id="${escapeHtml(s.id)}">Delete</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-slot-action="delete" data-id="${escapeHtml(s.id)}">Remove</button>
         </div>
       </div>
     `
@@ -868,10 +829,10 @@
       btn.addEventListener("click", () => switchStudentTab(btn.dataset.stuTab));
     });
 
-    // Locked sidebar items
+    // Other sidebar items
     document.querySelectorAll(".nav-locked").forEach((btn) => {
       btn.addEventListener("click", () => {
-        showToast(`Locked: Only UC-02 (Make & Manage Consultation Appointments) is active in this focused prototype.`);
+        showToast(`${btn.dataset.locked} is not available yet.`);
       });
     });
 
@@ -985,13 +946,6 @@
       syncVenueSelectOptions("resVenueSelect", "resVenue", e.target.value, e.target.value === "Online" ? ONLINE_VENUES[0] : PHYSICAL_VENUES[0]);
     });
 
-    document.getElementById("directAgenda").addEventListener("input", (e) => {
-      const len = e.target.value.trim().length;
-      const counter = document.getElementById("directAgendaCount");
-      counter.textContent = `${len} / 300`;
-      counter.classList.toggle("valid", len >= 10 && len <= 300);
-    });
-
     // Direct Schedule Form Submit
     document.getElementById("directApptForm").addEventListener("submit", (e) => {
       e.preventDefault();
@@ -1012,7 +966,6 @@
       const endTime = document.getElementById("directEnd").value;
       const mode = document.querySelector('input[name="directMode"]:checked').value;
       const venue = document.getElementById("directVenue").value.trim();
-      const prepItems = getCheckedPrepItems("directPrep");
       const agenda = document.getElementById("directAgenda").value.trim();
 
       let valid = true;
@@ -1052,7 +1005,6 @@
           endTime,
           mode,
           venue,
-          prepItems,
           agenda,
           status: "Confirmed",
           history: [`${formatNow()} — Scheduled directly by supervisor & notified student.`],
@@ -1062,8 +1014,6 @@
 
       if (ok) {
         document.getElementById("directAgenda").value = "";
-        document.getElementById("directAgendaCount").textContent = "0 / 300";
-        document.getElementById("directAgendaCount").classList.remove("valid");
         showToast(`Appointment scheduled for ${st.name}!`);
       }
     });
@@ -1247,8 +1197,6 @@
     document.getElementById("stuClearFormBtn").addEventListener("click", () => {
       clearSelectedSlot(true);
       document.getElementById("stuAgenda").value = "";
-      document.getElementById("stuAgendaCount").textContent = "0 / 300";
-      document.getElementById("stuAgendaCount").classList.remove("valid");
       clearErrors([["stuDate", "errStuDate"], ["stuStart", "errStuStart"], ["stuEnd", "errStuEnd"], ["stuVenue", "errStuVenue"], ["stuAgenda", "errStuAgenda"]]);
       document.getElementById("errStuConflict").classList.add("hidden");
     });
@@ -1271,20 +1219,6 @@
       syncVenueSelectOptions("stuResVenueSelect", "stuResVenue", e.target.value, e.target.value === "Online" ? ONLINE_VENUES[0] : PHYSICAL_VENUES[0]);
     });
 
-    document.getElementById("stuAgenda").addEventListener("input", (e) => {
-      const len = e.target.value.trim().length;
-      const c = document.getElementById("stuAgendaCount");
-      c.textContent = `${len} / 300`;
-      c.classList.toggle("valid", len >= 10 && len <= 300);
-    });
-
-    document.getElementById("editAgendaInput").addEventListener("input", (e) => {
-      const len = e.target.value.trim().length;
-      const c = document.getElementById("editAgendaCount");
-      c.textContent = `${len} / 300`;
-      c.classList.toggle("valid", len >= 10 && len <= 300);
-    });
-
     // Student Booking Request Submit (Open Slot OR Custom Time)
     document.getElementById("studentBookForm").addEventListener("submit", (e) => {
       e.preventDefault();
@@ -1298,10 +1232,7 @@
       const endTime = document.getElementById("stuEnd").value;
       const mode = document.querySelector('input[name="stuMode"]:checked').value;
       const venue = document.getElementById("stuVenue").value.trim();
-      const milestone = document.getElementById("stuMilestone").value;
-      const prepItems = getCheckedPrepItems("stuPrep");
       const agenda = document.getElementById("stuAgenda").value.trim();
-      const reminder = document.getElementById("stuReminderChk").checked;
 
       let valid = true;
       if (!date || date <= TODAY_STR) { setError("stuDate", "errStuDate", `Choose a future date after ${TODAY_STR}.`); valid = false; }
@@ -1319,7 +1250,7 @@
       if (valid) {
         const clash = hasOverlap(date, startTime, endTime);
         if (clash) {
-          conflictEl.textContent = `Double-booking conflict [E2] with ${clash.id} (${clash.date}, ${clash.startTime}–${clash.endTime}). Pick another time.`;
+          conflictEl.textContent = `Time conflict with ${clash.id} (${clash.date}, ${clash.startTime}–${clash.endTime}). Pick another time.`;
           conflictEl.classList.remove("hidden");
           valid = false;
         }
@@ -1342,9 +1273,6 @@
           endTime,
           mode,
           venue,
-          milestone,
-          prepItems,
-          reminderEnabled: reminder,
           agenda,
           status: "Pending",
           history: [
@@ -1363,8 +1291,6 @@
       if (ok) {
         selectedSlotId = null;
         document.getElementById("stuAgenda").value = "";
-        document.getElementById("stuAgendaCount").textContent = "0 / 300";
-        document.getElementById("stuAgendaCount").classList.remove("valid");
         clearSelectedSlot(true);
         switchStudentTab("stuTabMyAppts");
         showToast("Booking request submitted — awaiting Dr. Azlin's confirmation!");
@@ -1385,13 +1311,7 @@
       } else if (act === "edit-agenda") {
         activeModalId = appt.id;
         document.getElementById("editAgendaMeta").textContent = `${appt.id} · ${appt.date} (${appt.startTime}–${appt.endTime})`;
-        const curPrep = Array.isArray(appt.prepItems) ? appt.prepItems : [];
-        document.querySelectorAll('input[name="editPrep"]').forEach((c) => {
-          c.checked = curPrep.includes(c.value);
-        });
         document.getElementById("editAgendaInput").value = appt.agenda;
-        document.getElementById("editAgendaCount").textContent = `${appt.agenda.length} / 300`;
-        document.getElementById("editAgendaCount").classList.toggle("valid", appt.agenda.length >= 10 && appt.agenda.length <= 300);
         clearErrors([["editAgendaInput", "errEditAgenda"]]);
         openModal("editAgendaModal");
       } else if (act === "stu-reschedule") {
@@ -1454,8 +1374,7 @@
       if (!appt) return;
       const ok = commitWithErrorCheck(() => {
         appt.agenda = agenda;
-        appt.prepItems = getCheckedPrepItems("editPrep");
-        appt.history.push(`${formatNow()} — Agenda & checklist updated by student.`);
+        appt.history.push(`${formatNow()} — Agenda updated by student.`);
         addAudit(`${appt.id} consultation agenda updated by ${appt.studentName}.`);
       });
       if (ok) {
@@ -1489,7 +1408,7 @@
       if (valid) {
         const clash = hasOverlap(date, startTime, endTime, activeModalId);
         if (clash) {
-          conflictEl.textContent = `Time conflict [E2] with ${clash.id} (${clash.startTime}–${clash.endTime}).`;
+          conflictEl.textContent = `Time conflict with ${clash.id} (${clash.startTime}–${clash.endTime}).`;
           conflictEl.classList.remove("hidden");
           valid = false;
         }
@@ -1519,37 +1438,6 @@
     // Close modals
     document.querySelectorAll("[data-close]").forEach((btn) => {
       btn.addEventListener("click", () => closeModal(btn.dataset.close));
-    });
-
-    // Save Error Retry & Dismiss
-    document.getElementById("retrySaveBtn").addEventListener("click", () => {
-      document.getElementById("simulateErrorToggle").checked = false;
-      if (pendingRetryAction) {
-        commitWithErrorCheck(pendingRetryAction);
-        showToast("Retry Save succeeded!");
-      }
-    });
-    document.getElementById("dismissErrorBtn").addEventListener("click", () => {
-      pendingRetryAction = null;
-      document.getElementById("saveErrorBanner").classList.add("hidden");
-    });
-
-    // Reset Demo Data
-    document.getElementById("resetDemoBtn").addEventListener("click", () => {
-      state = cloneInitial();
-      saveState();
-      selectedSlotId = null;
-      document.getElementById("simulateErrorToggle").checked = false;
-      document.getElementById("saveErrorBanner").classList.add("hidden");
-      closeAllModals();
-      document.querySelector('input[name="directMode"][value="Physical"]').checked = true;
-      document.getElementById("slotMode").value = "Physical";
-      syncVenueSelectOptions("directVenueSelect", "directVenue", "Physical", PHYSICAL_VENUES[0]);
-      syncVenueSelectOptions("slotVenueSelect", "slotVenue", "Physical", PHYSICAL_VENUES[0]);
-      clearSelectedSlot(true);
-      updateSidebarForRole();
-      renderAll();
-      showToast("UC-02 demo data restored.");
     });
   }
 
