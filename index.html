@@ -94,11 +94,8 @@
           <p class="subtitle" id="pageSubtitle">Schedule direct consultations, publish open slots, and confirm, reschedule, or cancel student bookings.</p>
         </div>
         <div class="topbar-actions">
-          <label class="toggle-chip" title="Test database save failure & retry recovery">
-            <input type="checkbox" id="simulateErrorToggle" />
-            <span>Simulate Save Error</span>
-          </label>
-          <button type="button" class="btn btn-secondary" id="resetDemoBtn">Reset Demo Data</button>
+          <span class="term-pill">UC-02 · Sem 1, 2026/2027</span>
+          <button type="button" class="btn btn-primary btn-sm" id="topbarQuickBtn">+ Make Appointment</button>
         </div>
       </header>
 
@@ -228,18 +225,26 @@
                 <div class="field-err" id="errDirectStudent"></div>
               </div>
 
-              <div class="form-row-3">
-                <div class="form-group">
-                  <label for="directDate">Date * (After 2026-12-08)</label>
+              <div class="form-inline-compact">
+                <div class="form-group field-date">
+                  <label for="directDate">Date * (&gt;2026-12-08)</label>
                   <input type="date" id="directDate" value="2026-12-10" />
                   <div class="field-err" id="errDirectDate"></div>
                 </div>
-                <div class="form-group">
+                <div class="form-group field-time">
                   <label for="directStart">Start Time *</label>
                   <input type="time" id="directStart" value="14:00" />
                   <div class="field-err" id="errDirectStart"></div>
                 </div>
-                <div class="form-group">
+                <div class="form-group field-dur">
+                  <label>Duration *</label>
+                  <div class="dur-pills">
+                    <label class="dur-pill"><input type="radio" name="directDur" value="30" checked /> 30 min</label>
+                    <label class="dur-pill"><input type="radio" name="directDur" value="45" /> 45 min</label>
+                    <label class="dur-pill"><input type="radio" name="directDur" value="60" /> 60 min</label>
+                  </div>
+                </div>
+                <div class="form-group field-time">
                   <label for="directEnd">End Time *</label>
                   <input type="time" id="directEnd" value="14:30" />
                   <div class="field-err" id="errDirectEnd"></div>
@@ -255,9 +260,20 @@
                   </div>
                 </div>
                 <div class="form-group">
-                  <label for="directVenue" id="directVenueLabel">KICT Room / Venue *</label>
-                  <input type="text" id="directVenue" value="KICT Room 3.12" placeholder="e.g. KICT Room 3.12" />
+                  <label for="directVenueSelect" id="directVenueLabel">KICT Room / Venue *</label>
+                  <select id="directVenueSelect"></select>
+                  <input type="text" id="directVenue" class="hidden" value="KICT Room 3.12 (Supervisor Office)" placeholder="Enter custom KICT room or meeting URL..." />
                   <div class="field-err" id="errDirectVenue"></div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Expected Preparation Checklist</label>
+                <div class="checklist-grid">
+                  <label class="chk-pill"><input type="checkbox" name="directPrep" value="Progress Log / Draft Chapter" checked /> Progress Log / Draft Chapter</label>
+                  <label class="chk-pill"><input type="checkbox" name="directPrep" value="System / Prototype Demo" /> System / Prototype Demo</label>
+                  <label class="chk-pill"><input type="checkbox" name="directPrep" value="Experiment Dataset / Results" /> Experiment Dataset / Results</label>
+                  <label class="chk-pill"><input type="checkbox" name="directPrep" value="FYP Evaluation Form" /> FYP Evaluation Form</label>
                 </div>
               </div>
 
@@ -266,7 +282,7 @@
                   <label for="directAgenda">Consultation Agenda * (10–300 chars)</label>
                   <span class="char-count" id="directAgendaCount">0 / 300</span>
                 </div>
-                <textarea id="directAgenda" rows="3" placeholder="Describe topics to review (e.g., Chapter 3 methodology feedback &amp; dataset validation)..."></textarea>
+                <textarea id="directAgenda" rows="4" placeholder="Provide detailed discussion points (e.g., Chapter 3 methodology feedback, dataset calibration, and next milestone targets)..."></textarea>
                 <div class="field-err" id="errDirectAgenda"></div>
               </div>
 
@@ -288,18 +304,26 @@
               <p class="card-sub">Publish available times for students to book, or simulate a student request below.</p>
 
               <form id="openSlotForm" novalidate>
-                <div class="form-row-3">
-                  <div class="form-group">
+                <div class="form-inline-compact">
+                  <div class="form-group field-date">
                     <label for="slotDate">Date *</label>
                     <input type="date" id="slotDate" value="2026-12-12" />
                     <div class="field-err" id="errSlotDate"></div>
                   </div>
-                  <div class="form-group">
+                  <div class="form-group field-time">
                     <label for="slotStart">Start *</label>
                     <input type="time" id="slotStart" value="10:00" />
                     <div class="field-err" id="errSlotStart"></div>
                   </div>
-                  <div class="form-group">
+                  <div class="form-group field-dur">
+                    <label>Duration *</label>
+                    <div class="dur-pills">
+                      <label class="dur-pill"><input type="radio" name="slotDur" value="30" checked /> 30m</label>
+                      <label class="dur-pill"><input type="radio" name="slotDur" value="45" /> 45m</label>
+                      <label class="dur-pill"><input type="radio" name="slotDur" value="60" /> 60m</label>
+                    </div>
+                  </div>
+                  <div class="form-group field-time">
                     <label for="slotEnd">End *</label>
                     <input type="time" id="slotEnd" value="10:30" />
                     <div class="field-err" id="errSlotEnd"></div>
@@ -315,8 +339,9 @@
                     </select>
                   </div>
                   <div class="form-group">
-                    <label for="slotVenue">Venue / Link *</label>
-                    <input type="text" id="slotVenue" value="KICT Room 3.12" />
+                    <label for="slotVenueSelect">Venue / Link *</label>
+                    <select id="slotVenueSelect"></select>
+                    <input type="text" id="slotVenue" class="hidden" value="KICT Room 3.12 (Supervisor Office)" placeholder="Enter custom KICT room or meeting URL..." />
                     <div class="field-err" id="errSlotVenue"></div>
                   </div>
                 </div>
@@ -463,18 +488,26 @@
                   <div class="readonly-field">Dr. Azlin Binti Nordin · KICT Level 5, Room 3.12</div>
                 </div>
 
-                <div class="form-row-3">
-                  <div class="form-group">
-                    <label for="stuDate">Date * (After 2026-12-08)</label>
+                <div class="form-inline-compact">
+                  <div class="form-group field-date">
+                    <label for="stuDate">Date * (&gt;2026-12-08)</label>
                     <input type="date" id="stuDate" value="2026-12-13" />
                     <div class="field-err" id="errStuDate"></div>
                   </div>
-                  <div class="form-group">
+                  <div class="form-group field-time">
                     <label for="stuStart">Start Time *</label>
                     <input type="time" id="stuStart" value="10:00" />
                     <div class="field-err" id="errStuStart"></div>
                   </div>
-                  <div class="form-group">
+                  <div class="form-group field-dur">
+                    <label>Duration *</label>
+                    <div class="dur-pills">
+                      <label class="dur-pill"><input type="radio" name="stuDur" value="30" checked /> 30 min</label>
+                      <label class="dur-pill"><input type="radio" name="stuDur" value="45" /> 45 min</label>
+                      <label class="dur-pill"><input type="radio" name="stuDur" value="60" /> 60 min</label>
+                    </div>
+                  </div>
+                  <div class="form-group field-time">
                     <label for="stuEnd">End Time *</label>
                     <input type="time" id="stuEnd" value="10:30" />
                     <div class="field-err" id="errStuEnd"></div>
@@ -490,8 +523,9 @@
                     </div>
                   </div>
                   <div class="form-group">
-                    <label for="stuVenue" id="stuVenueLabel">Venue / Meeting Link *</label>
-                    <input type="text" id="stuVenue" value="KICT Room 3.12" />
+                    <label for="stuVenueSelect" id="stuVenueLabel">Venue / Meeting Link *</label>
+                    <select id="stuVenueSelect"></select>
+                    <input type="text" id="stuVenue" class="hidden" value="KICT Room 3.12 (Supervisor Office)" placeholder="Enter custom KICT room or meeting URL..." />
                     <div class="field-err" id="errStuVenue"></div>
                   </div>
                 </div>
@@ -508,11 +542,21 @@
                 </div>
 
                 <div class="form-group">
+                  <label>Materials You Will Bring / Share</label>
+                  <div class="checklist-grid">
+                    <label class="chk-pill"><input type="checkbox" name="stuPrep" value="Progress Log / Draft Chapter" checked /> Progress Log / Draft Chapter</label>
+                    <label class="chk-pill"><input type="checkbox" name="stuPrep" value="System / Prototype Demo" /> System / Prototype Demo</label>
+                    <label class="chk-pill"><input type="checkbox" name="stuPrep" value="Experiment Dataset / Results" /> Experiment Dataset / Results</label>
+                    <label class="chk-pill"><input type="checkbox" name="stuPrep" value="FYP Evaluation Form" /> FYP Evaluation Form</label>
+                  </div>
+                </div>
+
+                <div class="form-group">
                   <div class="label-between">
                     <label for="stuAgenda">Consultation Agenda * (10–300 chars)</label>
                     <span class="char-count" id="stuAgendaCount">0 / 300</span>
                   </div>
-                  <textarea id="stuAgenda" rows="3" placeholder="Explain what you want to discuss with Dr. Azlin (min 10 chars)..."></textarea>
+                  <textarea id="stuAgenda" rows="4" placeholder="Describe specific questions, results, or deliverables to discuss with Dr. Azlin (min 10 chars)..."></textarea>
                   <div class="field-err" id="errStuAgenda"></div>
                 </div>
 
@@ -586,6 +630,18 @@
           </div>
         </section>
       </div>
+
+      <!-- Prototype Verification Footer Controls -->
+      <footer class="proto-footer">
+        <span class="muted-sm">FSMS UC-02 Interactive Prototype · BICS 2306 Software Engineering</span>
+        <div class="proto-footer-actions">
+          <label class="toggle-chip" title="Test database save failure & retry recovery">
+            <input type="checkbox" id="simulateErrorToggle" />
+            <span>Simulate Save Error [E3]</span>
+          </label>
+          <button type="button" class="btn btn-secondary btn-sm" id="resetDemoBtn">Reset Demo Data</button>
+        </div>
+      </footer>
     </main>
   </div>
 
@@ -624,14 +680,25 @@
             </select>
           </div>
           <div class="form-group">
-            <label for="resVenue">Venue / Meeting Link *</label>
-            <input type="text" id="resVenue" />
+            <label for="resVenueSelect">Venue / Meeting Link *</label>
+            <select id="resVenueSelect"></select>
+            <input type="text" id="resVenue" class="hidden" placeholder="Enter custom KICT room or meeting URL..." />
             <div class="field-err" id="errResVenue"></div>
           </div>
         </div>
         <div class="form-group">
-          <label for="resReason">Reason for Rescheduling * (min 10 chars)</label>
-          <textarea id="resReason" rows="2" placeholder="Explain schedule change so the student is notified..."></textarea>
+          <label for="resReasonCat">Reason Category *</label>
+          <select id="resReasonCat">
+            <option value="KICT Faculty / Committee Meeting">KICT Faculty / Committee Meeting</option>
+            <option value="Class / Timetable Clash">Class / Timetable Clash</option>
+            <option value="Lab / Hardware Availability">Lab / Hardware Availability</option>
+            <option value="FYP Milestone Adjustment">FYP Milestone Adjustment</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="resReason">Detailed Remarks * (min 10 chars)</label>
+          <textarea id="resReason" rows="3" placeholder="Explain schedule change so the student is notified..."></textarea>
           <div class="field-err" id="errResReason"></div>
         </div>
         <div class="field-err conflict-box hidden" id="errResConflict"></div>
@@ -653,8 +720,18 @@
       <div class="modal-sub" id="cancelStudentMeta"></div>
       <form id="cancelForm" novalidate>
         <div class="form-group">
-          <label for="cancelReason">Cancellation Reason * (min 10 chars)</label>
-          <textarea id="cancelReason" rows="3" placeholder="Provide reason for cancelling so the student can book an alternative slot..."></textarea>
+          <label for="cancelReasonCat">Reason Category *</label>
+          <select id="cancelReasonCat">
+            <option value="KICT Faculty / Committee Meeting">KICT Faculty / Committee Meeting</option>
+            <option value="Class / Timetable Clash">Class / Timetable Clash</option>
+            <option value="Lab / Hardware Availability">Lab / Hardware Availability</option>
+            <option value="FYP Milestone Adjustment">FYP Milestone Adjustment</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="cancelReason">Cancellation Remarks * (min 10 chars)</label>
+          <textarea id="cancelReason" rows="3" placeholder="Provide detailed reason for cancelling so an alternative slot can be booked..."></textarea>
           <div class="field-err" id="errCancelReason"></div>
         </div>
         <div class="modal-actions">
@@ -739,14 +816,25 @@
             </select>
           </div>
           <div class="form-group">
-            <label for="stuResVenue">Venue / Meeting Link *</label>
-            <input type="text" id="stuResVenue" />
+            <label for="stuResVenueSelect">Venue / Meeting Link *</label>
+            <select id="stuResVenueSelect"></select>
+            <input type="text" id="stuResVenue" class="hidden" placeholder="Enter custom KICT room or meeting URL..." />
             <div class="field-err" id="errStuResVenue"></div>
           </div>
         </div>
         <div class="form-group">
-          <label for="stuResReason">Reason for Reschedule Request * (min 10 chars)</label>
-          <textarea id="stuResReason" rows="2" placeholder="Explain why you need a different time slot..."></textarea>
+          <label for="stuResReasonCat">Reason Category *</label>
+          <select id="stuResReasonCat">
+            <option value="Class / Timetable Clash">Class / Timetable Clash</option>
+            <option value="Lab / Hardware Availability">Lab / Hardware Availability</option>
+            <option value="FYP Milestone Adjustment">FYP Milestone Adjustment</option>
+            <option value="Medical / Personal Emergency">Medical / Personal Emergency</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="stuResReason">Detailed Remarks * (min 10 chars)</label>
+          <textarea id="stuResReason" rows="3" placeholder="Explain why you need a different time slot..."></textarea>
           <div class="field-err" id="errStuResReason"></div>
         </div>
         <div class="field-err conflict-box hidden" id="errStuResConflict"></div>

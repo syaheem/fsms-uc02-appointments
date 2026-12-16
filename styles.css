@@ -1094,3 +1094,142 @@ body {
   font-size: 12px;
   color: var(--txt-secondary);
 }
+
+/* A2 GUI Standards: Proportional Field Widths, Presets, Checklist & Footer Controls */
+.term-pill {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--txt-secondary);
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  padding: 6px 11px;
+  border-radius: 999px;
+}
+
+.form-inline-compact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.form-inline-compact .field-date {
+  width: 158px;
+  flex-shrink: 0;
+}
+
+.form-inline-compact .field-time {
+  width: 122px;
+  flex-shrink: 0;
+}
+
+.form-inline-compact .field-dur {
+  flex: 1;
+  min-width: 196px;
+}
+
+.dur-pills {
+  display: flex;
+  gap: 6px;
+}
+
+.dur-pill {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 6px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--bg-canvas);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.dur-pill:has(input:checked) {
+  background: var(--brand-soft);
+  border-color: var(--brand);
+  color: var(--brand-hover);
+}
+
+.checklist-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.chk-pill {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--bg-canvas);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--txt-primary);
+  cursor: pointer;
+}
+
+.chk-pill input {
+  width: auto !important;
+  accent-color: var(--brand);
+  cursor: pointer;
+}
+
+.form-group select + input:not(.hidden) {
+  margin-top: 7px;
+}
+
+.form-group textarea {
+  min-height: 92px;
+  resize: vertical;
+}
+
+.prep-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 4px;
+}
+
+.prep-tag {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--bg-subtle);
+  color: var(--txt-secondary);
+  border: 1px solid var(--border);
+}
+
+.proto-footer {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.proto-footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+@media (max-width: 720px) {
+  .checklist-grid { grid-template-columns: 1fr; }
+  .form-inline-compact .field-date,
+  .form-inline-compact .field-time,
+  .form-inline-compact .field-dur {
+    width: 100%;
+    min-width: 0;
+  }
+}

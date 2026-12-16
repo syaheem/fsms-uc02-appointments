@@ -1,7 +1,18 @@
 /* FSMS UC-02: Make & Manage Consultation Appointments — Interactive Logic */
 (function () {
-  const STORAGE_KEY = "fsms_uc02_appointment_state_v2";
+  const STORAGE_KEY = "fsms_uc02_appointment_state_v3";
   const TODAY_STR = "2026-12-08";
+
+  const PHYSICAL_VENUES = [
+    "KICT Room 3.12 (Supervisor Office)",
+    "KICT AI Lab 2",
+    "KICT Discussion Room L4-03",
+    "KICT FYP Consultation Pod A",
+  ];
+  const ONLINE_VENUES = [
+    "https://meet.iium.edu.my/kict-azlin-uc02",
+    "https://teams.microsoft.com/l/meetup-join/kict-fyp-azlin",
+  ];
 
   const STUDENTS = [
     { matric: "2314201", name: "Aisyah Humaira binti Razak", stage: "FYP 2", topic: "Smart IoT Campus Energy Monitoring System" },
@@ -17,8 +28,9 @@
       startTime: "14:30",
       endTime: "15:00",
       mode: "Physical",
-      venue: "KICT Room 3.12",
+      venue: "KICT Room 3.12 (Supervisor Office)",
       milestone: "Chapter 4 — Experimental Results & Calibration",
+      prepItems: ["Progress Log / Draft Chapter", "Experiment Dataset / Results"],
       agenda: "Review ESP32 MQTT telemetry calibration results and Chapter 4 outline.",
       status: "Confirmed",
       supervisorNote: "Confirmed — please bring lab calibration CSV printout.",
@@ -35,6 +47,7 @@
       mode: "Online",
       venue: "https://meet.iium.edu.my/kict-azlin-uc02",
       milestone: "Chapter 3 — System Methodology & Design",
+      prepItems: ["Progress Log / Draft Chapter", "System / Prototype Demo"],
       agenda: "Discuss Wi-Fi exponential backoff reconnect strategy for Node-3 sensor.",
       status: "Pending",
       history: ["07 Dec 2026, 04:20 PM — Consultation requested by student."],
@@ -50,9 +63,10 @@
       mode: "Online",
       venue: "https://meet.iium.edu.my/kict-azlin-uc02",
       milestone: "Chapter 4 — Experimental Results & Calibration",
+      prepItems: ["Progress Log / Draft Chapter"],
       agenda: "Final check on Chapter 4 experimental accuracy tables and chart formatting.",
       status: "Rescheduled",
-      supervisorNote: "Rescheduled to 11 Dec due to KICT Kulliyyah meeting.",
+      supervisorNote: "[KICT Faculty / Committee Meeting] Rescheduled to 11 Dec due to KICT Kulliyyah meeting.",
       history: [
         "05 Dec 2026, 02:00 PM — Originally scheduled for 09 Dec, 11:00 AM.",
         "07 Dec 2026, 09:30 AM — Rescheduled to 11 Dec due to KICT Kulliyyah meeting.",
@@ -67,8 +81,9 @@
       startTime: "10:00",
       endTime: "10:30",
       mode: "Physical",
-      venue: "KICT Room 3.12",
+      venue: "KICT Room 3.12 (Supervisor Office)",
       milestone: "Chapter 3 — System Methodology & Design",
+      prepItems: ["System / Prototype Demo"],
       agenda: "Confirm MQTT broker TLS setup and sensor enclosure wiring diagram.",
       status: "Completed",
       supervisorNote: "Completed — hardware node ready for 24-hour soak test.",
@@ -80,9 +95,9 @@
   ];
 
   const INITIAL_SLOTS = [
-    { id: "SLT-01", date: "2026-12-12", startTime: "09:30", endTime: "10:00", mode: "Physical", venue: "KICT Room 3.12" },
+    { id: "SLT-01", date: "2026-12-12", startTime: "09:30", endTime: "10:00", mode: "Physical", venue: "KICT Room 3.12 (Supervisor Office)" },
     { id: "SLT-02", date: "2026-12-12", startTime: "11:00", endTime: "11:30", mode: "Online", venue: "https://meet.iium.edu.my/kict-azlin-uc02" },
-    { id: "SLT-03", date: "2026-12-14", startTime: "14:00", endTime: "14:30", mode: "Physical", venue: "KICT Room 3.12" },
+    { id: "SLT-03", date: "2026-12-14", startTime: "14:00", endTime: "14:30", mode: "Physical", venue: "KICT Room 3.12 (Supervisor Office)" },
   ];
 
   const INITIAL_AUDIT = [
@@ -260,6 +275,7 @@
       document.getElementById("pageTitle").textContent = "Book Consultation Appointment (UC-02)";
       document.getElementById("pageSubtitle").textContent =
         "Browse Dr. Azlin Binti Nordin's published open slots, propose custom times, or manage your consultations.";
+      document.getElementById("topbarQuickBtn").textContent = "My Appointments";
     } else {
       document.getElementById("brandSub").textContent = "KICT · Supervisor";
       document.getElementById("navActiveLabel").textContent = "Make Appointments (UC-02)";
@@ -269,6 +285,7 @@
       document.getElementById("pageTitle").textContent = "Consultation Appointments (UC-02)";
       document.getElementById("pageSubtitle").textContent =
         "Schedule direct consultations, publish open slots, and confirm, reschedule, or cancel student bookings.";
+      document.getElementById("topbarQuickBtn").textContent = "+ Make Appointment";
     }
   }
 
@@ -302,6 +319,73 @@
     if (currentRole === "supervisor") {
       document.getElementById("pendingBadge").textContent = String(pendingCount);
     }
+  }
+
+  function addMinutesToTime(hhmm, mins) {
+    if (!hhmm || !hhmm.includes(":")) return "";
+    const total = Math.min(23 * 60 + 59, timeToMin(hhmm) + mins);
+    const h = String(Math.floor(total / 60)).padStart(2, "0");
+    const m = String(total % 60).padStart(2, "0");
+    return `${h}:${m}`;
+  }
+
+  function syncVenueSelectOptions(selectId, inputId, mode, currentVal = null) {
+    const sel = document.getElementById(selectId);
+    const inp = document.getElementById(inputId);
+    const list = mode === "Online" ? ONLINE_VENUES : PHYSICAL_VENUES;
+    sel.innerHTML =
+      list.map((v) => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join("") +
+      `<option value="__custom__">Other / Custom...</option>`;
+
+    const target = (currentVal || "").trim();
+    if (target && list.includes(target)) {
+      sel.value = target;
+      inp.value = target;
+      inp.classList.add("hidden");
+    } else if (target && target !== PHYSICAL_VENUES[0] && target !== ONLINE_VENUES[0]) {
+      sel.value = "__custom__";
+      inp.value = target;
+      inp.classList.remove("hidden");
+    } else {
+      sel.value = list[0];
+      inp.value = list[0];
+      inp.classList.add("hidden");
+    }
+  }
+
+  function bindVenuePresetSelect(selectId, inputId) {
+    document.getElementById(selectId).addEventListener("change", (e) => {
+      const inp = document.getElementById(inputId);
+      if (e.target.value === "__custom__") {
+        inp.value = "";
+        inp.classList.remove("hidden");
+        inp.focus();
+      } else {
+        inp.value = e.target.value;
+        inp.classList.add("hidden");
+      }
+    });
+  }
+
+  function bindDurationSync(startId, endId, durRadioName) {
+    const updateEnd = () => {
+      const checked = document.querySelector(`input[name="${durRadioName}"]:checked`);
+      const startVal = document.getElementById(startId).value;
+      if (checked && startVal) {
+        document.getElementById(endId).value = addMinutesToTime(startVal, Number(checked.value));
+      }
+    };
+    document.querySelectorAll(`input[name="${durRadioName}"]`).forEach((r) => r.addEventListener("change", updateEnd));
+    document.getElementById(startId).addEventListener("change", updateEnd);
+  }
+
+  function getCheckedPrepItems(checkboxName) {
+    return Array.from(document.querySelectorAll(`input[name="${checkboxName}"]:checked`)).map((c) => c.value);
+  }
+
+  function renderPrepTags(items) {
+    if (!Array.isArray(items) || items.length === 0) return "";
+    return `<div class="prep-tags">${items.map((it) => `<span class="prep-tag">&#10003; ${escapeHtml(it)}</span>`).join("")}</div>`;
   }
 
   function renderAppointments() {
@@ -353,6 +437,7 @@
                 <span><strong>Location:</strong> ${escapeHtml(a.venue)}</span>
               </div>
               <div class="appt-agenda">${escapeHtml(a.agenda)}</div>
+              ${renderPrepTags(a.prepItems)}
               ${a.studentNote ? `<div class="supervisor-note note-info">${escapeHtml(a.studentNote)}</div>` : ""}
             </div>
             <div class="appt-actions">
@@ -527,12 +612,15 @@
     document.getElementById("stuDate").value = slot.date;
     document.getElementById("stuStart").value = slot.startTime;
     document.getElementById("stuEnd").value = slot.endTime;
+    const diff = timeToMin(slot.endTime) - timeToMin(slot.startTime);
+    const durMatch = document.querySelector(`input[name="stuDur"][value="${diff}"]`);
+    if (durMatch) durMatch.checked = true;
     document.querySelectorAll('input[name="stuMode"]').forEach((r) => {
       r.checked = r.value === slot.mode;
     });
     document.getElementById("stuVenueLabel").textContent =
       slot.mode === "Online" ? "Online Meeting Link *" : "Venue / Meeting Link *";
-    document.getElementById("stuVenue").value = slot.venue;
+    syncVenueSelectOptions("stuVenueSelect", "stuVenue", slot.mode, slot.venue);
     document.getElementById("stuSelectedSlotBadge").textContent = `${slot.id} Selected`;
     document.getElementById("stuBookFormTitle").textContent = "Confirm Booking Request";
     clearErrors([["stuDate", "errStuDate"], ["stuStart", "errStuStart"], ["stuEnd", "errStuEnd"], ["stuVenue", "errStuVenue"], ["stuAgenda", "errStuAgenda"]]);
@@ -548,9 +636,11 @@
       document.getElementById("stuDate").value = "2026-12-13";
       document.getElementById("stuStart").value = "10:00";
       document.getElementById("stuEnd").value = "10:30";
+      const d30 = document.querySelector('input[name="stuDur"][value="30"]');
+      if (d30) d30.checked = true;
       document.querySelector('input[name="stuMode"][value="Physical"]').checked = true;
       document.getElementById("stuVenueLabel").textContent = "Venue / Meeting Link *";
-      document.getElementById("stuVenue").value = "KICT Room 3.12";
+      syncVenueSelectOptions("stuVenueSelect", "stuVenue", "Physical", PHYSICAL_VENUES[0]);
     }
     renderStudentOpenSlots();
   }
@@ -605,6 +695,7 @@
                 <span><strong>${a.mode === "Online" ? "Link" : "Venue"}:</strong> ${escapeHtml(a.venue)}</span>
               </div>
               <div class="appt-agenda">${escapeHtml(a.agenda)}</div>
+              ${renderPrepTags(a.prepItems)}
               ${a.supervisorNote ? `<div class="supervisor-note ${noteCls}">Supervisor Note: ${escapeHtml(a.supervisorNote)}</div>` : ""}
             </div>
             <div class="appt-actions">
@@ -747,6 +838,25 @@
       renderAll();
     });
 
+    // Topbar Quick Action
+    document.getElementById("topbarQuickBtn").addEventListener("click", () => {
+      if (currentRole === "student") {
+        switchStudentTab("stuTabMyAppts");
+      } else {
+        document.querySelector('.tab-btn[data-tab="tabCreate"]').click();
+      }
+    });
+
+    // Preset Venue Dropdowns & Duration Auto-Sync
+    bindVenuePresetSelect("directVenueSelect", "directVenue");
+    bindVenuePresetSelect("slotVenueSelect", "slotVenue");
+    bindVenuePresetSelect("stuVenueSelect", "stuVenue");
+    bindVenuePresetSelect("resVenueSelect", "resVenue");
+    bindVenuePresetSelect("stuResVenueSelect", "stuResVenue");
+    bindDurationSync("directStart", "directEnd", "directDur");
+    bindDurationSync("slotStart", "slotEnd", "slotDur");
+    bindDurationSync("stuStart", "stuEnd", "stuDur");
+
     // Student Tabs
     document.querySelectorAll(".stu-tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => switchStudentTab(btn.dataset.stuTab));
@@ -812,7 +922,8 @@
         document.getElementById("resStart").value = appt.startTime;
         document.getElementById("resEnd").value = appt.endTime;
         document.getElementById("resMode").value = appt.mode;
-        document.getElementById("resVenue").value = appt.venue;
+        syncVenueSelectOptions("resVenueSelect", "resVenue", appt.mode, appt.venue);
+        document.getElementById("resReasonCat").selectedIndex = 0;
         document.getElementById("resReason").value = "";
         clearErrors([["resDate", "errResDate"], ["resStart", "errResStart"], ["resEnd", "errResEnd"], ["resVenue", "errResVenue"], ["resReason", "errResReason"]]);
         document.getElementById("errResConflict").classList.add("hidden");
@@ -822,6 +933,7 @@
         activeModalId = appt.id;
         document.getElementById("cancelTitle").textContent = "Cancel Consultation";
         document.getElementById("cancelStudentMeta").textContent = `${appt.id} · ${appt.studentName} (${appt.date} ${appt.startTime}–${appt.endTime})`;
+        document.getElementById("cancelReasonCat").selectedIndex = 0;
         document.getElementById("cancelReason").value = "";
         clearErrors([["cancelReason", "errCancelReason"]]);
         openModal("cancelModal");
@@ -837,8 +949,9 @@
             <span>Location / Link:</span> ${escapeHtml(appt.venue)}
           </div>
           <div class="detail-box">
-            <strong>Agenda</strong><br/>
+            <strong>Agenda${appt.milestone ? ` (${escapeHtml(appt.milestone)})` : ""}</strong><br/>
             ${escapeHtml(appt.agenda)}
+            ${renderPrepTags(appt.prepItems)}
           </div>
           <div class="detail-box">
             <strong>Activity History</strong>
@@ -849,18 +962,21 @@
       }
     });
 
-    // Mode switch updates placeholder/default venue
+    // Mode switch updates preset venue list & default
     document.querySelectorAll('input[name="directMode"]').forEach((r) => {
       r.addEventListener("change", (e) => {
         const isOnline = e.target.value === "Online";
         document.getElementById("directVenueLabel").textContent = isOnline ? "Online Meeting Link *" : "KICT Room / Venue *";
-        document.getElementById("directVenue").value = isOnline ? "https://meet.iium.edu.my/kict-azlin-uc02" : "KICT Room 3.12";
+        syncVenueSelectOptions("directVenueSelect", "directVenue", e.target.value, isOnline ? ONLINE_VENUES[0] : PHYSICAL_VENUES[0]);
       });
     });
 
     document.getElementById("slotMode").addEventListener("change", (e) => {
-      document.getElementById("slotVenue").value =
-        e.target.value === "Online" ? "https://meet.iium.edu.my/kict-azlin-uc02" : "KICT Room 3.12";
+      syncVenueSelectOptions("slotVenueSelect", "slotVenue", e.target.value, e.target.value === "Online" ? ONLINE_VENUES[0] : PHYSICAL_VENUES[0]);
+    });
+
+    document.getElementById("resMode").addEventListener("change", (e) => {
+      syncVenueSelectOptions("resVenueSelect", "resVenue", e.target.value, e.target.value === "Online" ? ONLINE_VENUES[0] : PHYSICAL_VENUES[0]);
     });
 
     document.getElementById("directAgenda").addEventListener("input", (e) => {
@@ -890,6 +1006,7 @@
       const endTime = document.getElementById("directEnd").value;
       const mode = document.querySelector('input[name="directMode"]:checked').value;
       const venue = document.getElementById("directVenue").value.trim();
+      const prepItems = getCheckedPrepItems("directPrep");
       const agenda = document.getElementById("directAgenda").value.trim();
 
       let valid = true;
@@ -929,6 +1046,7 @@
           endTime,
           mode,
           venue,
+          prepItems,
           agenda,
           status: "Confirmed",
           history: [`${formatNow()} — Scheduled directly by supervisor & notified student.`],
@@ -1032,6 +1150,7 @@
       const endTime = document.getElementById("resEnd").value;
       const mode = document.getElementById("resMode").value;
       const venue = document.getElementById("resVenue").value.trim();
+      const reasonCat = document.getElementById("resReasonCat").value;
       const reason = document.getElementById("resReason").value.trim();
 
       let valid = true;
@@ -1061,8 +1180,8 @@
         appt.venue = venue;
         appt.status = "Rescheduled";
         appt.rescheduleRequested = false;
-        appt.supervisorNote = reason;
-        appt.history.push(`${formatNow()} — Rescheduled to ${date} ${startTime}–${endTime}. Reason: ${reason}`);
+        appt.supervisorNote = `[${reasonCat}] ${reason}`;
+        appt.history.push(`${formatNow()} — Rescheduled to ${date} ${startTime}–${endTime}. Reason: [${reasonCat}] ${reason}`);
         addAudit(`${appt.id} rescheduled to ${date} (${startTime}–${endTime}). Notification sent to ${appt.studentName}.`);
       });
       if (ok) {
@@ -1075,6 +1194,7 @@
     document.getElementById("cancelForm").addEventListener("submit", (e) => {
       e.preventDefault();
       clearErrors([["cancelReason", "errCancelReason"]]);
+      const reasonCat = document.getElementById("cancelReasonCat").value;
       const reason = document.getElementById("cancelReason").value.trim();
       if (reason.length < 10) {
         setError("cancelReason", "errCancelReason", "Cancellation reason must be at least 10 characters.");
@@ -1086,12 +1206,12 @@
         appt.status = "Cancelled";
         appt.rescheduleRequested = false;
         if (cancelInitiator === "student") {
-          appt.studentNote = `Cancelled/withdrawn by student: ${reason}`;
-          appt.history.push(`${formatNow()} — Cancelled/withdrawn by student. Reason: ${reason}`);
-          addAudit(`${appt.id} withdrawn by ${appt.studentName}. Reason: ${reason}`);
+          appt.studentNote = `Cancelled/withdrawn by student [${reasonCat}]: ${reason}`;
+          appt.history.push(`${formatNow()} — Cancelled/withdrawn by student. Reason: [${reasonCat}] ${reason}`);
+          addAudit(`${appt.id} withdrawn by ${appt.studentName}. Reason: [${reasonCat}] ${reason}`);
         } else {
-          appt.supervisorNote = reason;
-          appt.history.push(`${formatNow()} — Cancelled by supervisor. Reason: ${reason}`);
+          appt.supervisorNote = `[${reasonCat}] ${reason}`;
+          appt.history.push(`${formatNow()} — Cancelled by supervisor. Reason: [${reasonCat}] ${reason}`);
           addAudit(`${appt.id} cancelled (${appt.studentName}). Notification dispatched.`);
         }
       });
@@ -1131,19 +1251,12 @@
       r.addEventListener("change", (e) => {
         const isOnline = e.target.value === "Online";
         document.getElementById("stuVenueLabel").textContent = isOnline ? "Online Meeting Link *" : "Venue / Meeting Link *";
-        const cur = document.getElementById("stuVenue").value.trim();
-        if (!cur || cur === "KICT Room 3.12" || cur === "https://meet.iium.edu.my/kict-azlin-uc02") {
-          document.getElementById("stuVenue").value = isOnline ? "https://meet.iium.edu.my/kict-azlin-uc02" : "KICT Room 3.12";
-        }
+        syncVenueSelectOptions("stuVenueSelect", "stuVenue", e.target.value, isOnline ? ONLINE_VENUES[0] : PHYSICAL_VENUES[0]);
       });
     });
 
     document.getElementById("stuResMode").addEventListener("change", (e) => {
-      const isOnline = e.target.value === "Online";
-      const cur = document.getElementById("stuResVenue").value.trim();
-      if (!cur || cur === "KICT Room 3.12" || cur === "https://meet.iium.edu.my/kict-azlin-uc02") {
-        document.getElementById("stuResVenue").value = isOnline ? "https://meet.iium.edu.my/kict-azlin-uc02" : "KICT Room 3.12";
-      }
+      syncVenueSelectOptions("stuResVenueSelect", "stuResVenue", e.target.value, e.target.value === "Online" ? ONLINE_VENUES[0] : PHYSICAL_VENUES[0]);
     });
 
     document.getElementById("stuAgenda").addEventListener("input", (e) => {
@@ -1174,6 +1287,7 @@
       const mode = document.querySelector('input[name="stuMode"]:checked').value;
       const venue = document.getElementById("stuVenue").value.trim();
       const milestone = document.getElementById("stuMilestone").value;
+      const prepItems = getCheckedPrepItems("stuPrep");
       const agenda = document.getElementById("stuAgenda").value.trim();
       const reminder = document.getElementById("stuReminderChk").checked;
 
@@ -1217,6 +1331,7 @@
           mode,
           venue,
           milestone,
+          prepItems,
           reminderEnabled: reminder,
           agenda,
           status: "Pending",
@@ -1270,7 +1385,8 @@
         document.getElementById("stuResStart").value = appt.startTime;
         document.getElementById("stuResEnd").value = appt.endTime;
         document.getElementById("stuResMode").value = appt.mode;
-        document.getElementById("stuResVenue").value = appt.venue;
+        syncVenueSelectOptions("stuResVenueSelect", "stuResVenue", appt.mode, appt.venue);
+        document.getElementById("stuResReasonCat").selectedIndex = 0;
         document.getElementById("stuResReason").value = "";
         clearErrors([["stuResDate", "errStuResDate"], ["stuResStart", "errStuResStart"], ["stuResEnd", "errStuResEnd"], ["stuResVenue", "errStuResVenue"], ["stuResReason", "errStuResReason"]]);
         document.getElementById("errStuResConflict").classList.add("hidden");
@@ -1280,6 +1396,7 @@
         activeModalId = appt.id;
         document.getElementById("cancelTitle").textContent = appt.status === "Pending" ? "Withdraw Booking Request" : "Cancel Consultation";
         document.getElementById("cancelStudentMeta").textContent = `${appt.id} · ${appt.date} (${appt.startTime}–${appt.endTime})`;
+        document.getElementById("cancelReasonCat").selectedIndex = 0;
         document.getElementById("cancelReason").value = "";
         clearErrors([["cancelReason", "errCancelReason"]]);
         openModal("cancelModal");
@@ -1295,8 +1412,9 @@
             <span>Location / Link:</span> ${escapeHtml(appt.venue)}
           </div>
           <div class="detail-box">
-            <strong>Agenda</strong><br/>
+            <strong>Agenda${appt.milestone ? ` (${escapeHtml(appt.milestone)})` : ""}</strong><br/>
             ${escapeHtml(appt.agenda)}
+            ${renderPrepTags(appt.prepItems)}
           </div>
           <div class="detail-box">
             <strong>Activity History</strong>
@@ -1341,6 +1459,7 @@
       const endTime = document.getElementById("stuResEnd").value;
       const mode = document.getElementById("stuResMode").value;
       const venue = document.getElementById("stuResVenue").value.trim();
+      const reasonCat = document.getElementById("stuResReasonCat").value;
       const reason = document.getElementById("stuResReason").value.trim();
 
       let valid = true;
@@ -1370,8 +1489,8 @@
         appt.venue = venue;
         appt.status = "Pending";
         appt.rescheduleRequested = true;
-        appt.studentNote = `Student reschedule request: ${reason}`;
-        appt.history.push(`${formatNow()} — Student requested reschedule to ${date} ${startTime}–${endTime}. Reason: ${reason}`);
+        appt.studentNote = `Student reschedule request [${reasonCat}]: ${reason}`;
+        appt.history.push(`${formatNow()} — Student requested reschedule to ${date} ${startTime}–${endTime}. Reason: [${reasonCat}] ${reason}`);
         addAudit(`${appt.id} reschedule requested by ${appt.studentName} for ${date} (${startTime}–${endTime}).`);
       });
       if (ok) {
@@ -1406,6 +1525,10 @@
       document.getElementById("simulateErrorToggle").checked = false;
       document.getElementById("saveErrorBanner").classList.add("hidden");
       closeAllModals();
+      document.querySelector('input[name="directMode"][value="Physical"]').checked = true;
+      document.getElementById("slotMode").value = "Physical";
+      syncVenueSelectOptions("directVenueSelect", "directVenue", "Physical", PHYSICAL_VENUES[0]);
+      syncVenueSelectOptions("slotVenueSelect", "slotVenue", "Physical", PHYSICAL_VENUES[0]);
       clearSelectedSlot(true);
       updateSidebarForRole();
       renderAll();
@@ -1419,6 +1542,9 @@
   };
 
   populateStudentDropdown();
+  syncVenueSelectOptions("directVenueSelect", "directVenue", "Physical", PHYSICAL_VENUES[0]);
+  syncVenueSelectOptions("slotVenueSelect", "slotVenue", "Physical", PHYSICAL_VENUES[0]);
+  syncVenueSelectOptions("stuVenueSelect", "stuVenue", "Physical", PHYSICAL_VENUES[0]);
   bindEvents();
   updateSidebarForRole();
   renderAll();
