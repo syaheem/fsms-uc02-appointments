@@ -1,6 +1,6 @@
 /* FSMS: Consultation Appointments */
 (function () {
-  const STORAGE_KEY = "fsms_appointment_state_v5";
+  const STORAGE_KEY = "fsms_appointment_state_v6";
   const TODAY_STR = "2026-12-08";
 
   const PHYSICAL_VENUES = [
@@ -9,7 +9,7 @@
     "Discussion Room L4-03",
   ];
   const ONLINE_VENUES = [
-    "Google Meet (Dr. Azlin)",
+    "Google Meet (Dr. Nurul Huda)",
     "Microsoft Teams",
   ];
 
@@ -42,7 +42,7 @@
       startTime: "10:30",
       endTime: "11:00",
       mode: "Online",
-      venue: "Google Meet (Dr. Azlin)",
+      venue: "Google Meet (Dr. Nurul Huda)",
       agenda: "Check methodology section before submission.",
       status: "Pending",
       history: ["07 Dec 2026, 04:20 PM — Requested by student."],
@@ -69,13 +69,13 @@
 
   const INITIAL_SLOTS = [
     { id: "SLT-01", date: "2026-12-12", startTime: "09:30", endTime: "10:00", mode: "Physical", venue: "KICT Room 3.12" },
-    { id: "SLT-02", date: "2026-12-12", startTime: "11:00", endTime: "11:30", mode: "Online", venue: "Google Meet (Dr. Azlin)" },
+    { id: "SLT-02", date: "2026-12-12", startTime: "11:00", endTime: "11:30", mode: "Online", venue: "Google Meet (Dr. Nurul Huda)" },
     { id: "SLT-03", date: "2026-12-14", startTime: "14:00", endTime: "14:30", mode: "Physical", venue: "KICT Room 3.12" },
   ];
 
   const INITIAL_AUDIT = [
     { message: "APT-202 requested for 10 Dec (10:30–11:00).", ts: "07 Dec 2026, 04:20 PM" },
-    { message: "APT-201 confirmed by Dr. Azlin for 09 Dec (14:30–15:00).", ts: "06 Dec 2026, 10:15 AM" },
+    { message: "APT-201 confirmed by Dr. Nurul Huda for 09 Dec (14:30–15:00).", ts: "06 Dec 2026, 10:15 AM" },
   ];
 
   let state = loadState();
@@ -247,8 +247,8 @@
       document.getElementById("navActiveLabel").textContent = "Appointments";
       document.getElementById("navLabel3").textContent = "Project Standing";
       document.getElementById("navLabel4").textContent = "Progress Logs";
-      document.getElementById("profileAvatar").textContent = "AN";
-      document.getElementById("profileName").textContent = "Dr. Azlin Binti Nordin";
+      document.getElementById("profileAvatar").textContent = "NH";
+      document.getElementById("profileName").textContent = "Dr. Nurul Huda Binti Hassan";
       document.getElementById("profileRole").textContent = "FYP Supervisor · KICT IIUM";
       document.getElementById("pageTitle").textContent = "Manage Appointments";
       document.getElementById("pageSubtitle").textContent =
@@ -541,7 +541,7 @@
 
     if (filteredSlots.length === 0) {
       listEl.innerHTML =
-        '<div class="empty-state"><strong>No matching open slots available.</strong><p>Switch filters or propose a custom date &amp; time for Dr. Azlin.</p></div>';
+        '<div class="empty-state"><strong>No matching open slots available.</strong><p>Switch filters or propose a custom date &amp; time for Dr. Nurul Huda.</p></div>';
       return;
     }
 
@@ -569,7 +569,7 @@
           `;
         })
         .join("") +
-      `<div class="slot-hint-box">Need another day or time? Click <strong>Propose Custom Date &amp; Time</strong> above to suggest your own schedule for Dr. Azlin to confirm.</div>`;
+      `<div class="slot-hint-box">Need another day or time? Click <strong>Propose Custom Date &amp; Time</strong> above to suggest your own schedule for Dr. Nurul Huda to confirm.</div>`;
   }
 
   function selectSlotForBooking(slotId) {
@@ -651,7 +651,7 @@
             <div class="appt-main">
               <div class="appt-top">
                 <span class="appt-id">${escapeHtml(a.id)}</span>
-                <span class="appt-student">With Dr. Azlin Binti Nordin</span>
+                <span class="appt-student">With Dr. Nurul Huda Binti Hassan</span>
                 <span class="status-badge st-${escapeHtml(a.status)}">${escapeHtml(a.status)}</span>
                 <span class="mode-chip">${escapeHtml(a.mode)}</span>
                 ${a.milestone ? `<span class="mode-chip">${escapeHtml(a.milestone)}</span>` : ""}
@@ -690,7 +690,7 @@
         items.push({
           date: a.date,
           time: `${a.startTime}–${a.endTime}`,
-          title: `${a.id} · Dr. Azlin Binti Nordin`,
+          title: `${a.id} · Dr. Nurul Huda Binti Hassan`,
           badge: a.status,
           cls: `st-${a.status}`,
           sub: `${a.mode} · ${a.venue}`,
@@ -1293,7 +1293,7 @@
         document.getElementById("stuAgenda").value = "";
         clearSelectedSlot(true);
         switchStudentTab("stuTabMyAppts");
-        showToast("Booking request submitted — awaiting Dr. Azlin's confirmation!");
+        showToast("Booking request submitted — awaiting Dr. Nurul Huda's confirmation!");
       }
     });
 
@@ -1339,7 +1339,7 @@
       } else if (act === "details") {
         document.getElementById("detailsBody").innerHTML = `
           <div class="detail-box">
-            <strong>${escapeHtml(appt.id)} — With Dr. Azlin Binti Nordin</strong><br/>
+            <strong>${escapeHtml(appt.id)} — With Dr. Nurul Huda Binti Hassan</strong><br/>
             <span>Status:</span> <span class="status-badge st-${escapeHtml(appt.status)}">${escapeHtml(appt.status)}</span>
           </div>
           <div class="detail-box">
@@ -1431,7 +1431,7 @@
       });
       if (ok) {
         closeModal("stuRescheduleModal");
-        showToast(`${appt.id} reschedule request sent to Dr. Azlin.`);
+        showToast(`${appt.id} reschedule request sent to Dr. Nurul Huda.`);
       }
     });
 
